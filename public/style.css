@@ -26,13 +26,16 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #jar i{width:15px;height:20px;border-radius:5px 5px 7px 7px;border:2px solid var(--ink);background:#e9dcc4}
 #act{position:fixed;z-index:4;left:0;top:0;min-height:44px;padding:6px 15px;white-space:nowrap;border-radius:99px;background:var(--paper);box-shadow:0 3px 0 var(--ink)}
 #act kbd{font:800 14px/1 var(--head);background:var(--ink);color:var(--paper);border-radius:6px;padding:5px 7px}
-@media (pointer:coarse){#act kbd{display:none}}
-/* arrow buttons for walking, on touch screens only */
-#arrows{display:none;position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px));grid-template:repeat(3,50px)/repeat(3,50px);gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-@media (pointer:coarse){#arrows{display:grid}}
-#arrows i{display:grid;place-items:center;border:3px solid var(--ink);border-radius:15px;background:var(--paper);box-shadow:0 3px 0 var(--ink)}#arrows i.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-#arrows svg{width:24px;height:24px;fill:var(--ink)}#arrows [data-k=u]{grid-area:1/2}#arrows [data-k=l]{grid-area:2/1}#arrows [data-k=r]{grid-area:2/3}#arrows [data-k=d]{grid-area:3/2}
-#arrows [data-k=l] svg{rotate:-90deg}#arrows [data-k=r] svg{rotate:90deg}#arrows [data-k=d] svg{rotate:180deg}
+/* see-through joystick (left) and E button (right), on phones and tablets only */
+#stick,#ebtn{--c:rgb(59 35 64/.55);display:none;position:fixed;z-index:3;bottom:calc(100px + env(safe-area-inset-bottom,0px));border:3px solid var(--c);border-radius:50%;background:rgb(255 246 227/.25);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){#stick,#ebtn{display:grid;place-items:center}}
+#stick{--s:136px;left:max(14px,env(safe-area-inset-left,0px));width:var(--s);height:var(--s)}
+#stick>*{grid-area:1/1}#stick svg{width:22px;height:22px;fill:rgb(255 246 227/.85);stroke:var(--c);stroke-width:2.5;stroke-linejoin:round;paint-order:stroke;rotate:calc(var(--n)*90deg);translate:var(--x,0) var(--y,0);--o:calc(var(--s)*.38)}
+#stick svg:nth-child(1){--n:0;--y:calc(var(--o)*-1)}#stick svg:nth-child(2){--n:1;--x:var(--o)}#stick svg:nth-child(3){--n:2;--y:var(--o)}#stick svg:nth-child(4){--n:3;--x:calc(var(--o)*-1)}
+#stick i{width:42%;height:42%;border:3px solid var(--c);border-radius:50%;background:rgb(255 246 227/.6);transition:transform .15s ease-out}#stick.on i{background:rgb(255 201 74/.75);transition:none}
+#ebtn{right:max(18px,env(safe-area-inset-right,0px));margin-bottom:28px;width:78px;height:78px;padding:0;font:800 30px/1 var(--head);color:rgb(255 246 227/.95);-webkit-text-stroke:5px var(--c);paint-order:stroke fill}
+#ebtn.near{background:rgb(255 201 74/.6);color:var(--ink);-webkit-text-stroke:0}#ebtn.on{scale:.92;background:rgb(255 201 74/.85)}
+@media (min-width:700px) and (min-height:600px){#stick{--s:176px;left:28px}#ebtn{right:32px;margin-bottom:40px;width:96px;height:96px;font-size:38px}}
 #tabs{position:fixed;z-index:30;left:50%;translate:-50% 0;bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(720px,calc(100vw - 16px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px;border:3px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
 #tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border-radius:15px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;line-height:1.2}
 #tabs a:hover{background:#ffe9b6}#tabs a[aria-current]{background:var(--ink);color:var(--paper)}

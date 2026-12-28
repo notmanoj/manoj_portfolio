@@ -316,16 +316,18 @@ addEventListener('keydown',e=>{if(building&&(e.ctrlKey||e.metaKey)&&e.key=='z'&&
   if(KM[e.code]){keys[KM[e.code]]=1;path=[];e.preventDefault();if(over)setOver(false)}
   else if(!over&&['KeyE','Space','Enter'].includes(e.code)&&!(b&&e.code!='KeyE')){e.preventDefault();if(e.repeat)return;talk?nextLine():near&&near.go()}});
 addEventListener('keyup',e=>{delete keys[KM[e.code]]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
-/* arrow buttons on touch screens: hold to walk, slide to turn, corners go diagonally */
-const pad4=$('arrows');let padId=null;
-const padKeys=s=>{for(const b of pad4.children){const k=b.dataset.k,on=s.includes(k);if(on==b.classList.contains('on'))continue;b.classList.toggle('on',on);if(on)keys[k]=1;else delete keys[k]}};
-const padAt=e=>{const r=pad4.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<14)return padKeys('');const a=Math.round(Math.atan2(y,x)/(Math.PI/4))&7;path=[];goal=null;padKeys(['r','rd','d','ld','l','lu','u','ru'][a])};
-const padOff=()=>{padId=null;padKeys('')};
-const padShow=()=>{const h=!playing||!!inside||building||over||!!talk||irisT==0;if(h!=pad4.hidden){pad4.hidden=h;if(h)padOff()}};
-pad4.addEventListener('pointerdown',e=>{if(padId!==null)return;e.preventDefault();padId=e.pointerId;pad4.setPointerCapture(padId);padAt(e)});
-pad4.addEventListener('pointermove',e=>{if(e.pointerId==padId)padAt(e)});
-for(const t of['pointerup','pointercancel','lostpointercapture'])pad4.addEventListener(t,e=>{if(e.pointerId==padId)padOff()});
-addEventListener('blur',padOff);pad4.addEventListener('contextmenu',e=>e.preventDefault());
+/* touch screens: a joystick to walk and an E button that does what the E key does */
+const stick={x:0,y:0},joy=$('stick'),knob=joy.querySelector('i'),eb=$('ebtn');let joyId=null,ebId=null;
+const joyAt=e=>{const r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),m=r.width*.3,q=l>m?m/l:1,go=l>10;knob.style.transform=`translate(${x*q}px,${y*q}px)`;stick.x=go?x/l:0;stick.y=go?y/l:0;if(go){path=[];goal=null}};
+const joyOff=()=>{joyId=null;stick.x=stick.y=0;knob.style.transform='';joy.classList.remove('on')},ebOff=()=>{ebId=null;eb.classList.remove('on')};
+const touchPad=()=>{const h=!playing||!!inside||building||over||!!talk||irisT==0;if(h!=joy.hidden){joy.hidden=eb.hidden=h;if(h){joyOff();ebOff()}}eb.classList.toggle('near',!!near)};
+joy.addEventListener('pointerdown',e=>{if(joyId!==null)return;e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(joyId);joy.classList.add('on');joyAt(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId==joyId)joyAt(e)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,e=>{if(e.pointerId==joyId)joyOff()});
+eb.addEventListener('pointerdown',e=>{if(ebId!==null)return;ebId=e.pointerId;eb.setPointerCapture(ebId);eb.classList.add('on')});
+eb.addEventListener('pointerup',e=>{if(e.pointerId!=ebId)return;ebOff();if(near&&!talk&&!inside)near.go()});
+eb.addEventListener('pointercancel',ebOff);eb.addEventListener('touchend',e=>e.preventDefault()); // no ghost tap on whatever E just opened
+addEventListener('blur',()=>{joyOff();ebOff()});for(const b of[joy,eb])b.addEventListener('contextmenu',e=>e.preventDefault());
 const cv=$('game');let view={w:0,h:0,z:1,d:1},held=false,lastT=0;
 const world2=e=>[(e.clientX-view.cx)/view.z+cam.x,(e.clientY-view.cy)/view.z+cam.y];
 cv.addEventListener('pointerdown',e=>{if(building)return bDown(e);if(!playing)return;if(talk)return nextLine();held=!over;const[x,y]=world2(e);if(over){const t=tags.find(t=>e.clientX>t[1]&&e.clientX<t[1]+t[3]&&e.clientY>t[2]&&e.clientY<t[2]+t[4]);setOver(false);if(t){const p=PLACES[t[0]];P.sit=0;return goto(p.x,p.y+24,()=>enter(t[0]))}}
@@ -347,7 +349,7 @@ function update(dt){
   T+=dt;for(let i=0;i<4;i++)tint[i]=lerp(tint[i],TT[tod][i],Math.min(1,dt*2));
   if(building){for(const e of ents)if(e.shake)e.shake=0;return}
   if(!playing){if(!calm){cam.x=1050+Math.sin(T*.12)*120;cam.y=665+Math.sin(T*.17)*20}return}
-  if(irisT==1&&iris>=1||path.length){let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);P.mv=false;
+  if(irisT==1&&iris>=1||path.length){let dx=(keys.r?1:0)-(keys.l?1:0)+stick.x,dy=(keys.d?1:0)-(keys.u?1:0)+stick.y;P.mv=false;
     if(!talk&&!inside&&irisT){if(!dx&&!dy&&path.length){const[a,b]=path[0];dx=a-P.x;dy=b-P.y;if(Math.hypot(dx,dy)<6){path.shift();if(!path.length){const f=goal;goal=null;f&&f()}dx=dy=0}}else if(dx||dy)goal=null;
       const l=Math.hypot(dx,dy);if(l){P.sit=0;const s=225*dt,vx=dx/l*s,vy=dy/l*s,ox=P.x,oy=P.y;if(can(P.x+vx,P.y)||!can(P.x,P.y))P.x+=vx;if(can(P.x,P.y+vy)||!can(P.x,P.y))P.y+=vy;P.dir=Math.abs(dx)>Math.abs(dy)*1.050?(dx<0?2:3):dy<0?1:0;
         const m=Math.hypot(P.x-ox,P.y-oy);if(m>.05){P.mv=true;const o=Math.floor(P.ph/Math.PI);P.ph+=dt*11;if(Math.floor(P.ph/Math.PI)!=o)sfx.step(surf[((P.y-Y0)/C|0)*GW+((P.x-X0)/C|0)])}else if(path.length){path=[];goal=null}
@@ -545,7 +547,7 @@ async function boot(d={}){
   if(d.got){got=d.got;scarf=d.scarf;roseOut=d.roseOut;P.x=d.x;P.y=d.y;tod=d.tod;draft=d.draft||draft;setSound(d.soundOn!==false)}
   strokes=d.strokes||[];loadWall();
   if(d.playing)begin(true),$('jar').hidden=false;if(d.building&&ME.showBuild)openBuild();gate();if(PLACES[location.hash.slice(1)])hash();
-  requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);padShow();inside?inside=='about'?0:inside=='sketches'?drawMus(dt):drawRoom(dt):(draw(),overDraw());requestAnimationFrame(f)})}
+  requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);touchPad();inside?inside=='about'?0:inside=='sketches'?drawMus(dt):drawRoom(dt):(draw(),overDraw());requestAnimationFrame(f)})}
 /* ==================== BUILD MODE (owner and editors only) ==================== */
 let dirty=false,undo=[],tab='things',drag=null,lastKey='',lastAt=0;
 const NAMES={green:'Round tree',pink:'Blossom',gold:'Autumn tree',pine:'Pine',bush:'Bush',lamp:'Lamp',bench:'Bench',fence:'Fence',board:'Noticeboard',site:'Building site',worksite:'Scaffolding',about:'Cottage',works:'Workshop',sketches:'A-frame',contact:'Shop',journey:'Lighthouse',duck:'Duck',hog:'Hedgehog',frog:'Frog',person:'Person'};
