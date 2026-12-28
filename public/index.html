@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manoj Rai&#39;s island</title>
+<meta name="description" content="Portfolio of Manoj Rai, a UI/UX designer based in the UK. Wander an illustrated island where every house is a part of the portfolio.">
+<link rel="icon" href="/icon.png" type="image/png">
+<meta name="claude:search" content="A playable portfolio website set on a cosy illustrated island village. Visitors walk a small character between a noticeboard and five buildings that open About me, Works, Articles, Museum, Journey and Contact, talk to animal neighbours, collect pigments and sign and hang drawings on a board outside the museum. The owner has a build mode to draw, upload, recolour and place characters, houses and trees. A map button zooms out to show the whole island. Has music, footsteps, day, dusk and night. Also: game portfolio, top-down village game, interactive CV, creature-collector or life-sim style site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style id="base"></style>
+</head>
+<body>
+<canvas data-o="" id="game" aria-label="An island village. Use the tabs at the bottom to open any section without playing."></canvas>
+<section data-o="" id="title">
+  <div><h1 id="tname"></h1><p id="trole"></p></div>
+  <div><button class="btn" id="start">Step ashore</button>
+  <p class="how">Walk with arrow keys or WASD, or tap where you want to go. Press E or tap the bubble to interact.</p></div>
+</section>
+<div data-o="" id="jar" hidden="" aria-label="Pigments found"><span id="jars" style="display:flex;gap:3px"></span></div>
+<div data-o="" id="hud">
+  <button id="buildbtn" hidden="" aria-label="Open build mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 14 10" stroke-width="4"></path><path fill="#ffc94a" d="m11 5 4-3 7 7-3 4z"></path></svg><span>Build</span></button>
+  <button id="mapbtn" hidden="" aria-pressed="false" aria-label="See the whole island" title="See the whole island"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc94a" d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20z"/><path d="M9 4v13.500M15 6.500V20"/></svg></button>
+  <button id="time" aria-label="Change time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#ffc94a"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button>
+  <button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="#ffc94a"></path><path id="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"></path><path id="off" d="m16 9.500 5 5M21 9.500l-5 5"></path></svg></button>
+</div>
+<div data-o="" id="zoom" hidden=""><button data-z="1.25" aria-label="Zoom in">+</button><button data-z=".8" aria-label="Zoom out">-</button></div>
+<aside data-o="" id="panel" hidden="" aria-label="Build mode">
+  <header><h2>Build mode</h2><div class="row"><button class="btn alt" id="bundo">Undo</button><button class="btn alt" id="bexit">Play</button><button class="btn" id="bsave">Save</button></div></header>
+  <div id="ptabs"><button data-t="chars">Characters</button><button data-t="houses">Houses</button><button data-t="things">Nature</button></div>
+  <div id="pbody"></div></aside>
+<dialog data-o="" id="studio" aria-label="Art studio"></dialog>
+<input data-o="" id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden="">
+<button data-o="" id="act" class="btn" hidden=""></button>
+<button data-o="" id="talk" hidden=""><b></b><span aria-hidden="true"></span><span class="sr" aria-live="polite"></span></button>
+<div data-o="" id="toast" role="status" hidden=""></div>
+<button data-o="" id="leave" class="btn alt" hidden="">Back outside</button>
+<main data-o="" id="room" hidden="" tabindex="-1"><canvas id="stage" aria-hidden="true"></canvas><div id="body"></div></main>
+<dialog data-o="" id="work"></dialog>
+<dialog data-o="" id="viewer" aria-label="Picture"></dialog>
+<dialog data-o="" id="boardd" aria-label="Drawing board"></dialog>
+<script data-o type="application/json" id="world">{"art":{},"items":[{"a":"green","x":800,"y":440},{"a":"green","x":430,"y":430,"rose":1},{"a":"pine","x":540,"y":370},{"a":"pine","x":830,"y":300},{"a":"pine","x":760,"y":330},{"a":"pine","x":1290,"y":310},{"a":"pine","x":1370,"y":360},{"a":"green","x":1240,"y":420},{"a":"green","x":1850,"y":620},{"a":"gold","x":1712,"y":385},{"a":"green","x":1690,"y":730},{"a":"gold","x":1530,"y":880},{"a":"green","x":420,"y":860},{"a":"green","x":360,"y":770},{"a":"gold","x":480,"y":1130},{"a":"pine","x":560,"y":1200},{"a":"green","x":830,"y":1000},{"a":"green","x":1190,"y":1180},{"a":"gold","x":1290,"y":1010},{"a":"pine","x":1490,"y":1181},{"a":"green","x":1780,"y":1000},{"a":"pine","x":330,"y":650},{"a":"gold","x":870,"y":850},{"a":"lamp","x":935,"y":720},{"a":"lamp","x":1165,"y":720},{"a":"lamp","x":1000,"y":1090},{"a":"lamp","x":1560,"y":1040},{"a":"bench","x":1236,"y":636},{"a":"bench","x":1350,"y":884},{"a":"fence","x":480,"y":640},{"a":"fence","x":536,"y":640},{"a":"fence","x":700,"y":655},{"a":"pine","x":960,"y":215},{"a":"pine","x":1130,"y":205},{"a":"pine","x":420,"y":330},{"a":"pine","x":640,"y":240},{"a":"green","x":330,"y":520},{"a":"pine","x":250,"y":560},{"a":"green","x":150,"y":800},{"a":"gold","x":290,"y":1090},{"a":"green","x":540,"y":1275},{"a":"green","x":710,"y":1330},{"a":"green","x":1530,"y":1330},{"a":"pine","x":1500,"y":1262},{"a":"gold","x":1560,"y":1275},{"a":"green","x":1925,"y":870},{"a":"pine","x":1870,"y":1070},{"a":"pine","x":1800,"y":430},{"a":"pine","x":1500,"y":245},{"a":"bench","x":250,"y":820},{"a":"bench","x":1850,"y":945}],"npcs":[{"k":"hog","n":"Bramble","x":870,"y":655,"l":["Oh, a visitor! Welcome to Manoj's island.","Every house here is a part of the portfolio. Walk up to a door and it opens.","Someone knocked over the pigment jars, too. Six of them. If you find one, it dyes your scarf."]},{"k":"duck","n":"Pim","x":790,"y":1150,"l":["Post! Well, no post. But there could be.","Write a card in the post office behind me and I will look very busy about it.","I dropped something shiny at the end of the pier this morning."]},{"k":"frog","n":"Olive","x":1440,"y":975,"l":["Shh. The pond is thinking.","That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.","The board outside the museum is for everyone. Draw something and it stays up."]}],"houses":{"about":{"x":630,"y":570,"n":"About me","shape":"board","r":"#f2604d","w":"#1f7a74","d":"#b9713f"},"works":{"x":1050,"y":505,"n":"Works","shape":"worksite","r":"#3f7fd6","w":"#e9eef7","d":"#f2a93b"},"articles":{"x":1330,"y":1290,"n":"Articles","shape":"site","r":"#e58a2e","w":"#d98a63","d":"#8a5a44"},"sketches":{"x":1530,"y":470,"n":"Museum","shape":"sketches","r":"#8d5fc9","w":"#fff3e6","d":"#f2604d"},"journey":{"x":1640,"y":1015,"n":"Journey","shape":"journey","r":"#e5503f","w":"#fff8ec","d":"#2c8f8a"},"contact":{"x":620,"y":1030,"n":"Contact","shape":"contact","r":"#eda71f","w":"#fdf3e0","d":"#3f7fd6"}},"me":{},"st":1798484409447}</script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

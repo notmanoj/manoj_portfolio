@@ -1,3 +1,12 @@
+# Manoj Rai's portfolio
+
+The home page is the playable island: plain HTML, CSS and JavaScript in `public/`
+(`index.html`, `content.js`, `style.css`, `game.js`, `museum/`). Edit the words in
+`public/content.js`. More in `docs/island/README.md`, and `docs/island/SETUP.md` for
+the shared drawing board. Vercel hosts the site, so skip the Netlify step there.
+
+The earlier `/projects`, `/articles` and `/about-me` pages are still served by Next.js from `app/`.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

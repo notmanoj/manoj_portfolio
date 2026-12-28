@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review drawings</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2340;--paper:#fff6e3}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;padding:28px max(4vw,16px) 60px;background:#d9c3f0;color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif}
+h1,h2{font-family:Grandstander,system-ui,sans-serif;line-height:1.1}h1{font-size:40px;margin:0 0 8px}
+form{max-width:380px;background:var(--paper);padding:22px;border-radius:20px}label{display:block;font-weight:800;margin-bottom:14px}
+input{display:block;width:100%;margin-top:4px;padding:11px;border:3px solid #e7cfa6;border-radius:12px;font:inherit}
+button{min-height:44px;padding:8px 18px;border:3px solid var(--ink);border-radius:14px;background:#ffc94a;color:inherit;font:800 16px Grandstander,system-ui,sans-serif;cursor:pointer}button.no{background:#fff}
+:focus-visible{outline:4px solid #c43d2d;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:20px}
+article{background:var(--paper);padding:14px;border-radius:18px}canvas{display:block;width:100%;border-radius:10px}article b{display:block;margin:10px 2px;font-size:19px;overflow-wrap:anywhere}article div{display:flex;gap:10px}
+#msg{font-weight:800;min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Review drawings</h1>
+<p id="msg" role="status"></p>
+<form id="in"><label>Email<input id="em" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<main id="out" hidden><h2>Waiting for you</h2><div class="grid" id="wait"></div><h2>On the board</h2><div class="grid" id="up"></div></main>
+<script src="content.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),W=ME.wall||{},base=(W.url||'').replace(/\/+$/,'');let token='';
+const say=t=>$('msg').textContent=t;
+const api=(p,o={})=>fetch(base+p,{...o,headers:{apikey:W.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...o.headers}});
+if(!W.url||!W.key){$('in').hidden=true;say('The board is not connected yet. Follow SETUP.md first.')}
+$('in').onsubmit=async e=>{e.preventDefault();say('Signing in');try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('em').value,password:$('pw').value})});if(!r.ok)return say('That email and password did not work.');token=(await r.json()).access_token;$('pw').value='';$('in').hidden=true;$('out').hidden=false;load()}catch{say('Could not reach the database. If it has been quiet for a week, it may be paused.')}};
+const draw=(c,s)=>{const x=c.getContext('2d');x.fillStyle='#fffdf6';x.fillRect(0,0,480,300);x.scale(.5,.5);x.lineCap=x.lineJoin='round';x.lineWidth=12;for(const q of Array.isArray(s)?s:[]){if(!Array.isArray(q?.p))continue;x.strokeStyle=/^#[0-9a-f]{6}$/i.test(q.c)?q.c:'#3b2340';x.beginPath();for(const a of q.p)if(Array.isArray(a))x.lineTo(+a[0]||0,+a[1]||0);if(q.p.length==1)x.lineTo((+q.p[0][0]||0)+.1,+q.p[0][1]||0);x.stroke()}};
+async function load(){try{const r=await api('/rest/v1/drawings?select=id,name,strokes,approved&order=created_at.desc&limit=300');if(!r.ok)throw 0;const all=await r.json();for(const[id,list]of[['wait',all.filter(q=>!q.approved)],['up',all.filter(q=>q.approved)]]){$(id).replaceChildren(...list.map(card));if(!list.length)$(id).textContent=id=='wait'?'Nothing waiting.':'Nothing approved yet.'}say(all.filter(q=>!q.approved).length+' waiting')}catch{token='';$('in').hidden=false;$('out').hidden=true;say('Please sign in again.')}}
+function card(q){const a=document.createElement('article'),c=document.createElement('canvas'),b=document.createElement('b'),d=document.createElement('div');c.width=480;c.height=300;draw(c,q.strokes);b.textContent=q.name;
+  const go=async(o)=>{d.querySelectorAll('button').forEach(z=>z.disabled=true);try{const r=await api('/rest/v1/drawings?id=eq.'+Number(q.id),{...o,headers:{Prefer:'return=minimal'}});if(!r.ok)throw 0}catch{say('That did not work. Please try again.')}load()};
+  const add=(t,k,f)=>{const z=document.createElement('button');z.textContent=t;z.className=k;z.onclick=f;d.append(z)};
+  q.approved?add('Take down','no',()=>go({method:'PATCH',body:'{"approved":false}'})):add('Approve','',()=>go({method:'PATCH',body:'{"approved":true}'}));let sure=0;add('Delete','no',e=>{if(!sure++){e.target.textContent='Delete for good?';return}go({method:'DELETE'})});a.append(c,b,d);return a}
+}
+</script>
+</body>
+</html>

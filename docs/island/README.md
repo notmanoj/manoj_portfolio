@@ -1,0 +1,25 @@
+# Manoj Rai's island
+
+A playable portfolio website. Plain HTML, CSS and JavaScript: nothing to install or build.
+
+## Open it
+Double-click `index.html`. Keep all the files in the same folder.
+
+## Files
+- `index.html`: the page. It also holds the island layout (houses, trees, neighbours and what they say) in the block with `id="world"`.
+- `content.js`: your words. Name, role, email, bio, journey, projects. Edit this one first.
+- `museum/`: the pictures on the Museum wall. Titles and order are in the `gallery` list in `content.js`.
+- `style.css`: colours, type and layout of the menus and rooms.
+- `game.js`: the island, characters, sound and rooms.
+
+## Switches in content.js
+- `showWorks: false` keeps Works closed. The six in the list are samples, so replace them before you set this to `true`.
+- `articles: []` keeps the Articles building closed until you add one.
+- `showBuild: false` hides build mode. Saving from build mode only works on the Claude version of the page.
+
+## Put it online
+Follow `SETUP.md`. It also connects the shared drawing board.
+- `review.html`: where you approve visitors' drawings.
+- `database.sql`: sets up the database for them.
+
+The lettering loads from Google Fonts. Offline, a standard font is used instead.
