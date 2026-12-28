@@ -2,6 +2,7 @@
    YOUR CONTENT: everything the visitor reads lives in this one block.
 ------------------------------------------------------------------- */
 const ME={
+  welcome:'Welcome to my little world', island:'Manoj Island', // the opening screen
   name:'Manoj Rai', role:'UI/UX designer', email:'manojraiux@gmail.com',
   showBuild:false, // set to true to bring back the Build button for the owner
   showWorks:false, // set to true once the real projects are in the works list below

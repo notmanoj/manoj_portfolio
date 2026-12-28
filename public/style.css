@@ -13,11 +13,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(7vh,70px) 16px 116px;pointer-events:none}
 #title>*{pointer-events:auto}
+#twelcome{margin-bottom:14px;font:800 clamp(22px,3.4vw,38px)/1.1 Grandstander,system-ui,sans-serif;color:#ffc94a;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
 #title h1{font-size:clamp(52px,11vw,124px);line-height:.95;color:var(--paper);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--ink))}
 #title h1+p{display:inline-block;margin-top:16px;padding:6px 18px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:800}
 #title .btn{font-size:24px;padding:14px 34px;border-radius:22px;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -6px}}
-.how{margin-top:16px;padding:8px 16px;border-radius:16px;background:var(--paper);font-weight:700;font-size:15px;max-width:34em}
 #hud{position:fixed;z-index:30;top:12px;right:12px;display:flex;gap:8px}
 #hud button{width:48px;height:48px;border:3px solid var(--ink);border-radius:15px;background:var(--paper);display:grid;place-items:center;padding:0}
 #hud button:hover{background:var(--sun)}#hud #mapbtn[hidden]{display:none}#hud #mapbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}#hud #mapbtn[aria-pressed=true] path:first-child{fill:#c43d2d}#hud svg{width:26px;height:26px}
