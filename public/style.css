@@ -70,6 +70,11 @@ input[type=color]{display:block;width:100%;height:44px;padding:0;border:3px soli
 #room{position:fixed;inset:0;z-index:20;overflow-y:auto;overflow-x:clip;background:var(--floor);--floor:#f4c58b;animation:iris .5s ease-out;overscroll-behavior:contain}
 @keyframes iris{from{clip-path:circle(0 at 50% 40%)}to{clip-path:circle(120% at 50% 40%)}}
 #stage{display:block;width:100%;height:clamp(240px,40vh,380px);cursor:pointer}
+/* walk arrows at each side inside a building, on phones and tablets only */
+.go{display:none;position:absolute;z-index:3;top:calc(clamp(240px,40vh,380px) - 58px);width:52px;height:52px;padding:0;border:3px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.go svg{width:28px;height:28px}.go.on{background:var(--sun);translate:0 3px;box-shadow:none}#goleft{left:max(10px,env(safe-area-inset-left,0px))}#goright{right:max(10px,env(safe-area-inset-right,0px))}
+.museum .go{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+@media (pointer:coarse){.go:not([hidden]){display:grid;place-items:center}}
 #leave{position:fixed;z-index:31;top:12px;left:12px;background:var(--paper)}
 #body{max-width:1120px;margin:auto;padding:26px max(4vw,16px) 130px}
 #body h2{font-size:clamp(36px,6vw,52px);margin-bottom:8px}
