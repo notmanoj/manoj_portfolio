@@ -82,7 +82,7 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3}};
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:112,foot:3}};
 const treeArt=({img:m,h,foot=5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-foot,()=>g.drawImage(m,-w/2,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
