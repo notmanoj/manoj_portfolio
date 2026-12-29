@@ -11,7 +11,7 @@ Double-click `index.html`. Keep all the files in the same folder.
 - `museum/`: the pictures on the Museum wall. Titles and order are in the `gallery` list in `content.js`.
 - `trees/pine.webp` and `trees/round.webp`: the pine and green round trees. Replace one with another transparent WebP of the same name to change every tree of that kind.
 - `characters/me.webp`: the main character, 21 poses on one sheet. `characters/me-scarf.webp` is the scarf alone in grey, which lets the pigment jars dye it. Replace both together. The order and size of the poses are in `HERO` in `game.js`.
-- `buildings/works.webp` and `buildings/museum.webp`: the Works and Museum buildings. Replace one with another transparent WebP of the same name to change it. Their size and position are in `HART` in `game.js`.
+- `buildings/works.webp`, `buildings/museum.webp` and `buildings/journey.webp`: the Works, Museum and Journey buildings. Replace one with another transparent WebP of the same name to change it. Their size and position are in `HART` in `game.js`.
 - `style.css`: colours, type and layout of the menus and rooms.
 - `game.js`: the island, characters, sound and rooms.
 

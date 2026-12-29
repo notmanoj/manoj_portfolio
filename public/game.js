@@ -163,7 +163,8 @@ const cache=new Map(),memo=(k,f)=>{if(!cache.has(k)){if(cache.size>60)cache.dele
 // sign is the height of the name sign, and glow lists its lights at night.
 // The drawn building stands in until the picture loads, or if it cannot.
 const HART={worksite:{src:'buildings/works.webp',w:378,dx:6,dy:12,sign:-129,glow:[[-91,-77],[83,-85],[0,-72]]},
-  sketches:{src:'buildings/museum.webp',w:310,dx:-8,dy:6,sign:-110,glow:[[-55,-62],[55,-62],[0,-160],[-125,-46],[112,-54]]}};
+  sketches:{src:'buildings/museum.webp',w:310,dx:-8,dy:6,sign:-110,glow:[[-55,-62],[55,-62],[0,-160],[-125,-46],[112,-54]]},
+  journey:{src:'buildings/journey.webp',w:130,dx:1,dy:7,sign:-93,lamp:-308,glow:[[1,-203],[1,-124],[1,-308,120]]}};
 const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;HW[k]=a.w-20;GLOWS[k]=a.glow;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
 const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(a.w+40,a.h+20,a.w/2+20,a.h+4,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,a.dx-a.w/2,a.dy-a.h,a.w,a.h);plaque(n,a.sign)},2.5);seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
 const plantSp=(a,c)=>!hexOk(c)?SP[a]:memo(a+c,()=>{seed=11;return a=='pine'?pine(c):a=='bush'?bush(c):tree(shade(c,-.28),c,shade(c,.3),a=='pink'?shade(c,.7):0)});
@@ -236,7 +237,7 @@ function buildEnts(){
   ents=[];LIGHT=[];block.set(base);
   const solid=(x,y,w,h)=>{for(let b=y;b<=y+h;b+=5)for(let a=x;a<=x+w;a+=5){const i=Math.floor((a-X0)/C),j=Math.floor((b-Y0)/C);if(i>=0&&j>=0&&i<GW&&j<GH)block[j*GW+i]=1}};
   const house=(q,ref)=>{const z=q.s||1,own=q.art&&world.art[q.art],s=own?artSp(q.art,AH.house):houseSp(q.shape,q.r,q.w,q.d,q.n),w=own?s.w*.8:HW[q.shape];ents.push({s,x:q.x,y:q.y,z,f:q.f,house:own?'art':q.shape,bw:own?s.w:HW[q.shape]+50,bh:own?s.h:HH[q.shape],ref});{const dp=q.shape=='board'&&!own?16*z:Math.min(80*z,s.h*z*.5);solid(q.x-w*z/2,q.y-dp,w*z,dp-2)}
-    if(!own)for(const[a,b]of GLOWS[q.shape])LIGHT.push([q.x+a*z,q.y+b*z,64*z,1])};
+    if(!own)for(const[a,b,r]of GLOWS[q.shape])LIGHT.push([q.x+a*z,q.y+b*z,(r||64)*z,!r])};
   for(const k in PLACES)house(world.houses[k],{t:'house',i:k});
   world.items.forEach((q,i)=>{const ref={t:'item',i},z=q.s||1;if(q.a=='house')return house(q,ref);const own=world.art[q.a],s=own?artSp(q.a,AH.thing):plantSp(q.a,q.c);if(!s)return;const tr=TREEK.includes(q.a);
     ents.push({s,id:q.a,x:q.x,y:q.y,z,f:q.f,tree:tr,own:!!own,rose:q.rose,c:q.c,ph:(i*2.3)%9,shake:0,bench:q.a=='bench',msg:q.m,bw:own?s.w:tr?96:q.a=='bench'?96:q.a=='bush'?70:q.a=='fence'?56:30,bh:own?s.h:tr?132:q.a=='lamp'?100:44,ref});
@@ -377,7 +378,10 @@ const size=()=>{const d=Math.min(devicePixelRatio||1,2),nar=innerWidth<=760;view
 addEventListener('resize',size);
 
 /* ---------- loop ---------- */
-const mk=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,`rgb(${a}/.9)`);q.addColorStop(.35,`rgb(${b}/.4)`);q.addColorStop(1,`rgb(${b}/0)`);x.fillStyle=q;x.fillRect(0,0,128,128);return c},glow=mk('255 214 130','255 180 90'),warm=mk('255 150 20','200 95 10');
+/* the lighthouse beam, pointing right: brightest at the lamp, fading with distance and towards both sides */
+let beamC;const beam=()=>{if(beamC)return beamC;const w=340,h=180,c=beamC=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=j-h/2+.5,r=Math.hypot(i,v)/w,t=Math.min(1,Math.abs(Math.atan2(v,i+18))/.25),k=(j*w+i)*4;d.data[k]=255;d.data[k+1]=232;d.data[k+2]=164;d.data[k+3]=Math.max(0,255*Math.max(0,1-r)**1.7*(1-t*t)**3+Math.random()-.5)}x.putImageData(d,0,0);return c};
+const mk=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);A=a.split(' '),B=b.split(' ');for(let i=0;i<=20;i++){const t=i/20,k=Math.min(1,t/.4);q.addColorStop(t,`rgb(${A.map((v,n)=>Math.round(lerp(+v,+B[n],k))).join(' ')}/${(.9*(1-t)**2).toFixed(3)})`)}x.fillStyle=q;x.fillRect(0,0,128,128);return c},glow=mk('255 214 130','255 180 90'),warm=mk('255 150 20','200 95 10');
 let last=0,T=0,birdT=2;
 function update(dt){
   T+=dt;for(let i=0;i<4;i++)tint[i]=lerp(tint[i],TT[tod][i],Math.min(1,dt*2));
@@ -451,7 +455,7 @@ function draw(){
   if(building)outline();
   if(tint[3]>.02&&!building){g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${tint.slice(0,3).map(Math.round)})`;g.fillRect(L-5,U-5,R-L+10,D-U+10);g.globalCompositeOperation='lighter';
     g.globalAlpha=tint[3]**2*.75;for(const[x,y,r,o]of LIGHT)if(x>L-r&&x<R+r&&y>U-r&&y<D+r)g.drawImage(o?warm:glow,x-r,y-r,r*2,r*2);
-    for(const lh of ents.filter(e=>e.house=='journey')){const lx=lh.x,ly=lh.y-335*lh.z,a=calm?2.600:T*.5;g.globalAlpha=tint[3]*.3;for(const o of[0,Math.PI]){const q=g.createRadialGradient(lx,ly,10,lx,ly,620);q.addColorStop(0,'#ffe9a0');q.addColorStop(1,'rgb(255 233 160/0)');g.fillStyle=q;g.beginPath();g.moveTo(lx,ly);g.arc(lx,ly,620,a+o-.16,a+o+.16);g.fill()}}
+    for(const lh of ents.filter(e=>e.house=='journey')){const lx=lh.x,ly=lh.y+(HART.journey.img?HART.journey.lamp:-335)*lh.z,a=calm?2.600:T*.5;g.globalAlpha=tint[3]*.5;for(const o of[0,Math.PI]){g.save();g.translate(lx,ly);g.rotate(a+o);g.drawImage(beam(),0,-180,680,360);g.restore()}}
     g.globalAlpha=tint[3];if(tod==2)for(let i=0;i<24;i++){const x=600+(i*211)%1000+Math.sin(T*.7+i)*26,y=560+(i*149)%640+Math.cos(T*.6+i*2)*20,r=8+4*Math.sin(T*2+i);g.drawImage(glow,x-r,y-r,r*2,r*2)}
     g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   g.setTransform(d,0,0,d,0,0);
