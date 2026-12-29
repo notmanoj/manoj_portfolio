@@ -177,30 +177,51 @@ function road(k){const{x,y}=PLACES[k],dx=x-1050,s=dx<0?-1:1,b=y+80,up=`V${y-(wor
   if(y<=680)return Math.abs(dx)<60?`M1050 760Q${x} 740 ${x} ${y+60}${up}`:`M1050 760C${1050+dx*.4} 800 ${x} ${y+80+(680-y)*1.1} ${x} ${y+76}${up}`;
   const turn=`L${x-s*70} ${b}Q${x} ${b} ${x} ${b-50}${up}`,q=x-s*230;
   return Math.abs(dx)<330?`M1050 760Q${q} ${760+(b-760)*.3} ${q} ${b-60}Q${q} ${b} ${q+s*60} ${b}${turn}`:`M1050 760C${1050+dx*.15} ${760+(b-760)*.7} ${1050+dx*.35} ${b} ${1050+dx*.65} ${b}${turn}`}
+/* ground: a grass tile of small leaf shapes that repeats without a seam, and paths of loose stones */
+const GRASS=['#2c9630','#33a22f','#40ab33','#2fa345','#4db536','#3aa82c'],LEAF=['#8fc62a','#a5cc26','#74bf33'];
+const flake=(x,y,r,c)=>{const n=4+(rnd()*2|0),o=rnd()*TAU;g.beginPath();for(let i=0;i<n;i++){const a=o+i/n*TAU,q=r*(.6+rnd()*.55);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.68)}g.closePath();g.fillStyle=c;g.fill()};
+const grassTile=()=>{const n=720,c=document.createElement('canvas'),o=g;c.width=c.height=n*1.4;g=c.getContext('2d');g.scale(1.4,1.4);g.fillStyle='#34a030';g.fillRect(0,0,n,n);
+  const all=(gap,r,cs,amt)=>{const m=Math.round(n/gap),q=n/m;for(let j=0;j<m;j++)for(let i=0;i<m;i++){if(rnd()>amt)continue;const x=(i+rnd())*q,y=(j+rnd())*q,z=r*(.7+rnd()*.6),k=cs[rnd()*cs.length|0],s0=seed;for(const a of[-n,0,n])for(const b of[-n,0,n])if(x+a>-20&&x+a<n+20&&y+b>-20&&y+b<n+20){seed=s0;flake(x+a,y+b,z,k)}}};
+  all(9,7,GRASS,1);all(13,5.500,['#55ba38','#49b23a','#2a9134'],.7);all(27,6.500,LEAF,.8);g=o;return c};
+let laid;
+const inQuad=(c,f)=>{for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const u=.07+i*.143,v=.12+j*.126,x=(c[0][0]*(1-u)+c[1][0]*u)*(1-v)+(c[3][0]*(1-u)+c[2][0]*u)*v,y=(c[0][1]*(1-u)+c[1][1]*u)*(1-v)+(c[3][1]*(1-u)+c[2][1]*u)*v;if(f((x/4|0)+','+(y/4|0)))return true}return false};
+/* one stone from its four corners. It is left out where another stone already lies */
+function stone(c,sure){if(!sure&&inQuad(c,k=>laid.has(k)))return false;inQuad(c,k=>{laid.add(k)});c=c.map(([x,y])=>[x+rnd()*2.4-1.2,y+rnd()*2.4-1.2]);
+  const path=(d,e=0)=>{const mx=c.reduce((a,q)=>a+q[0],0)/4,my=c.reduce((a,q)=>a+q[1],0)/4,k=c.map(([x,y])=>{const l=Math.hypot(x-mx,y-my)||1;return[x+(x-mx)/l*e,y+(y-my)/l*e+d]});g.beginPath();for(let i=0;i<4;i++){const p=k[i],a=k[(i+3)%4],b=k[(i+1)%4],f=q=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,t=Math.min(6,l*.42)/l;return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]};g.lineTo(...f(a));g.quadraticCurveTo(p[0],p[1],...f(b))}g.closePath();return[mx,my]};
+  path(5,1.500);g.fillStyle='rgb(18 74 26/.4)';g.fill();path(3.200);g.fillStyle='#94696d';g.fill();path(1.600);g.fillStyle='#b98985';g.fill();const[mx,my]=path(0);g.fillStyle=['#e9bfae','#e4b6a5','#edc6b6'][rnd()*3|0];g.fill();
+  g.save();g.clip();const xs=c.map(q=>q[0]),ys=c.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);for(let i=0;i<(x1-x0)*(y1-y0)/55;i++)flake(x0+rnd()*(x1-x0),y0+rnd()*(y1-y0),3+rnd()*3,rnd()<.55?'rgb(250 222 208/.6)':'rgb(208 154 142/.4)');g.restore();
+  if(rnd()<.6)el(x0+(x1-x0)*(.25+rnd()*.3),y0+(y1-y0)*(.25+rnd()*.2),1.600,1.300,'#fff7f0');
+  if(rnd()<.5){const q=c[rnd()*4|0];for(let i=0;i<1+rnd()*2;i++){const a=rnd()*TAU,x=q[0]+rnd()*6-3,y=q[1]+rnd()*5-2,l=5+rnd()*4;pa(`M${x} ${y}q${Math.cos(a)*l*.5-2} ${Math.sin(a)*l*.5-2} ${Math.cos(a)*l} ${Math.sin(a)*l}q${-Math.cos(a)*l*.5+3} ${-Math.sin(a)*l*.5+2} ${-Math.cos(a)*l} ${-Math.sin(a)*l}Z`,rnd()<.6?'#a9cb22':'#6b9a1c')}}
+  return true}
+function pave(ds){laid=new Set();const[cx,cy]=[1050,760];
+  /* the plaza: rings of stones around the fountain */
+  for(let k=0;k<4;k++){const r0=76+k*25,r1=r0+20,n=13+k*4;for(let i=0;i<n;i++){const a=(i+k*.5)/n*TAU,b=a+TAU/n-6.500/r1,f=(t,q)=>[cx+Math.cos(t)*q,cy+Math.sin(t)*q*.66];stone([f(a,r0),f(b,r0),f(b,r1),f(a,r1)],1)}}
+  const out=(x,y)=>((x-cx)/178)**2+((y-cy)/118)**2>1,sv=document.createElementNS('http://www.w3.org/2000/svg','path');
+  /* the paths: rows across the way, one long stone, then two of unequal length */
+  for(const d of ds){sv.setAttribute('d',d);const L=sv.getTotalLength();let k=0;for(let s=60;s<L-4;s+=22,k++){const p=sv.getPointAtLength(s),q=sv.getPointAtLength(Math.min(L,s+3)),o=sv.getPointAtLength(s-3),l=Math.hypot(q.x-o.x,q.y-o.y)||1,tx=(q.x-o.x)/l,ty=(q.y-o.y)/l;if(!out(p.x,p.y))continue;
+    for(const[a,b]of[[[-31,9],[15,31]],[[-29,29]],[[-31,-9],[-3,31]]][k%3]){const f=(u,v)=>[p.x-ty*u+tx*v,p.y+tx*u+ty*v],m=rnd()*3-1.500,lay=(a,b)=>stone([f(a+m,-7.500),f(b+m,-7.500),f(b+m,7.500),f(a+m,7.500)]),c=(a+b)/2;lay(a,b)||b-a>30&&(lay(a,c+6)||lay(c-6,b)||lay(a,c-3)|lay(c+3,b))}}}
+  /* small stones where paths meet */
+  g.lineWidth=52;for(let i=0;i<5000;i++){const x=300+rnd()*1500,y=430+rnd()*1060,w=5+rnd()*3,h=4.500+rnd()*2;if(roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4)))stone([[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h]])}}
 function buildWorld(){
   for(const k in PLACES){const q=world.houses[k];Object.assign(PLACES[k],{x:q.x,y:q.y,n:q.n,c:hexOk(q.r)?q.r:P0[k].c})}
-  roads=[...Object.keys(PLACES).map(road),ROAD0[5]].map(d=>new Path2D(d));seed=7;
+  const ways=[ROAD0[5],...Object.keys(PLACES).map(road)];roads=ways.map(d=>new Path2D(d));seed=7;
   const t=document.createElement('canvas');t.width=W*1.4;t.height=H*1.4;g=t.getContext('2d');g.scale(1.4,1.4);g.translate(-X0,-Y0);
-  const gr=(a,b)=>{const q=g.createLinearGradient(0,200,0,1400);q.addColorStop(0,a);q.addColorStop(1,b);return q};
   if(!seaPic)paintSea();
   /* the wet edge thins out into the water, then the sand dries and pales towards the grass */
   g.globalAlpha=.17;for(let k=0;k<14;k+=2){g.fillStyle=ramp(SAND,k);g.fill(edge(k))}g.globalAlpha=1;for(let k=14;k<=90;k+=2){g.fillStyle=ramp(SAND,k);g.fill(edge(k))}
   for(let i=0;i<900;i++)el(X0+rnd()*W,Y0+rnd()*H,1.500,1.500,'#e6c27f');
   // tidy: only keep sand specks on land
   g.globalCompositeOperation='destination-in';g.fillStyle='#000';g.fill(shore);g.globalCompositeOperation='source-over';
-  g.lineJoin='round';g.save();g.translate(0,3);for(const w of[34,26,18,11,5]){g.strokeStyle='rgb(150 105 50/.07)';g.lineWidth=w;g.stroke(grass)}g.restore();for(const w of[30,23,17,11,6]){g.strokeStyle='rgb(158 205 105/.2)';g.lineWidth=w;g.stroke(grass)}g.fillStyle=gr('#a8d873','#7fc163');g.fill(grass);
-  g.save();g.clip(grass);for(let i=0;i<72;i++)soft(rnd()*2100,50+rnd()*1450,75+rnd()*135,36+rnd()*60,i%2?.24:.17,i%2?'255 255 180':'30 110 80');
-  g.lineCap='round';for(let i=0;i<980;i++){const x=rnd()*2100,y=70+rnd()*1400;pa(`M${x} ${y}l-4-8M${x+3} ${y}v-10M${x+6} ${y}l4-8`,0,rnd()<.5?'#6db257':'#bfe58a',2)}g.restore();
-  g.lineCap='round';for(let i=0;i<340;i++){const a=rnd()*TAU,q=1+.05*Math.sin(a*3+1)+.035*Math.sin(a*5+2.2)+.02*Math.sin(a*9),k=66+rnd()*rnd()*30,x=1050+Math.cos(a)*(1100*q-k),y=770+Math.sin(a)*(730*q-k);pa(`M${x} ${y}q-2-6-6-9M${x+2} ${y}q0-7 0-12M${x+4} ${y}q2-6 7-9`,0,['#8ac25c','#a3d06e','#74b254'][i%3],2.400)}
-  g.lineJoin='round';for(const[c,w,dy]of[...Array.from({length:18},(_,i)=>['rgb(52 84 40/.032)',98-i*1.5,4]),['#c99a62',70,0],['#efcf98',60,-1]]){g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.save();g.translate(0,dy);for(const r of roads)g.stroke(r);g.beginPath();g.ellipse(1050,760,150+w/3,96+w/3,0,0,TAU);g.fill();g.restore()}
-  g.lineWidth=54;for(let i=0;i<2000;i++){const x=300+rnd()*1500,y=430+rnd()*1060;if(roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4)))el(x,y,3+rnd()*7,2+rnd()*4,rnd()<.5?'#dfb87c':'#f9e2b6')}
-  // plaza rings
-  for(let k=0;k<4;k++){const n=22+k*7;for(let i=0;i<n;i++){const a=(i+k*.5)/n*TAU,x=1050+Math.cos(a)*(80+k*28),y=760+Math.sin(a)*(50+k*18);g.save();g.translate(x,y);g.rotate(Math.atan2(Math.cos(a)*.64,-Math.sin(a)));rr(-10,-6,20,12,4,['#e9b48e','#f7dcb6','#e3a681','#f3cfa4'][(i*3+k)%4]);g.restore()}}
+  g.lineJoin='round';g.save();g.translate(0,3);for(const w of[34,26,18,11,5]){g.strokeStyle='rgb(150 105 50/.07)';g.lineWidth=w;g.stroke(grass)}g.restore();for(const w of[30,23,17,11,6]){g.strokeStyle='rgb(98 182 62/.2)';g.lineWidth=w;g.stroke(grass)}{const q=g.createPattern(grassTile(),'repeat');q.setTransform(new DOMMatrix().scale(1/1.4));g.fillStyle=q;g.fill(grass)}
+  g.save();g.clip(grass);for(let i=0;i<72;i++)soft(rnd()*2100,50+rnd()*1450,75+rnd()*135,36+rnd()*60,i%2?.13:.15,i%2?'214 240 90':'12 90 50');
+  g.restore();
+  g.lineCap='round';for(let i=0;i<340;i++){const a=rnd()*TAU,q=1+.05*Math.sin(a*3+1)+.035*Math.sin(a*5+2.2)+.02*Math.sin(a*9),k=66+rnd()*rnd()*30,x=1050+Math.cos(a)*(1100*q-k),y=770+Math.sin(a)*(730*q-k);pa(`M${x} ${y}q-2-6-6-9M${x+2} ${y}q0-7 0-12M${x+4} ${y}q2-6 7-9`,0,['#4fb336','#8fc62a','#36a032'][i%3],2.400)}
+  pave(ways);
   // pond
   const[px,py,rx,ry]=POND;el(px,py+2,rx+12,ry+11,'#caa36a');for(let i=0;i<26;i++){const a=i/26*TAU;el(px+Math.cos(a)*(rx+7),py+Math.sin(a)*(ry+7),9+rnd()*5,7+rnd()*3,rnd()<.5?'#b7b3bf':'#d2ced6')}el(px,py,rx,ry,'#2b8f9e');el(px,py+7,rx-5,ry-8,'#4cbcc0');
   for(const[a,b]of[[-45,12],[-20,-20],[38,18],[55,-10]]){el(px+a,py+b,14,8,'#5cae57');poly('#4cbcc0',px+a,py+b,px+a+16,py+b-5,px+a+16,py+b+4);if(a>0){el(px+a-2,py+b-5,5,5,'#ff9db4');el(px+a-2,py+b-6,2,2,'#ffe58a')}}
   // flowers, shells, garden
-  g.lineWidth=80;for(let i=0;i<820;i++){const x=rnd()*2100,y=80+rnd()*1380;if(!g.isPointInPath(inner,(x-X0)*1.4,(y-Y0)*1.4)||roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4))||((x-1050)/200)**2+((y-760)/140)**2<1||((x-px)/120)**2+((y-py)/80)**2<1)continue;const c=['#fff','#ffd24f','#ff8fa3','#b99cf0'][i%4];for(let k=0;k<5;k++)el(x+Math.cos(k*1.257)*3.4,y+Math.sin(k*1.257)*3.4,2.600,2.600,c);el(x,y,2.200,2.200,i%4==1?'#fff':'#f6a02c')}
+  g.lineWidth=80;for(let i=0;i<260;i++){const x=rnd()*2100,y=80+rnd()*1380;if(!g.isPointInPath(inner,(x-X0)*1.4,(y-Y0)*1.4)||roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4))||((x-1050)/200)**2+((y-760)/140)**2<1||((x-px)/120)**2+((y-py)/80)**2<1)continue;const c=['#fff','#ffd24f','#ff8fa3','#b99cf0'][i%4];for(let k=0;k<5;k++)el(x+Math.cos(k*1.257)*3.4,y+Math.sin(k*1.257)*3.4,2.600,2.600,c);el(x,y,2.200,2.200,i%4==1?'#fff':'#f6a02c')}
   for(let r=0;r<3;r++){rr(395,700+r*26,86,18,8,'#9a6547');for(let i=0;i<5;i++){el(407+i*16,703+r*26,6,6,'#5eb35f');el(407+i*16,701+r*26,3.500,3.500,['#ff7d4f','#f2604d','#ffd24f'][r])}}
   for(const[x,y]of[[40,1010],[2080,930],[720,1412],[1500,1440],[10,700]]){el(x,y,8,6,'#fff6e8');pa(`M${x-6} ${y}l6-5l6 5M${x} ${y-5}v9`,0,'#e6a68f',1.600)}
   // pier
