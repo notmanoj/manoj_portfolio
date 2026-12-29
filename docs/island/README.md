@@ -17,6 +17,10 @@ Double-click `index.html`. Keep all the files in the same folder.
 - `style.css`: colours, type and layout of the menus and rooms.
 - `game.js`: the island, characters, sound and rooms.
 
+## Visit counts
+
+Umami counts visits through a script tag in `public/index.html` and `app/layout.tsx`. `data-domains` limits it to the live address, so if the site moves to a new address, change it in both files.
+
 ## Switches in content.js
 - `showWorks: false` keeps Works closed. The six in the list are samples, so replace them before you set this to `true`.
 - `articles: []` keeps the Articles building closed until you add one.

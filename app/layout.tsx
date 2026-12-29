@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { Instrument_Sans, Instrument_Serif, Delicious_Handrawn } from "next/font/google";
 
@@ -35,6 +36,12 @@ export default function RootLayout({
     <html lang="en" className={`antialiased ${instrumentSans.variable} ${instrumentSerif.variable} ${deliciousHandrawn.variable}`}>
       <body className="bg-[#FAFAF8] text-black">
         {children}
+        {/* Umami visit counts. Only the live address counts; add any new address here and in public/index.html. */}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="3bd5813f-5371-4b43-aa0f-71a1df10b9a4"
+          data-domains="manoj-portfolio-xi-two.vercel.app"
+        />
       </body>
     </html>
   );
