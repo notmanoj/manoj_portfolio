@@ -9,6 +9,7 @@ Double-click `index.html`. Keep all the files in the same folder.
 - `index.html`: the page. It also holds the island layout (houses, trees, neighbours and what they say) in the block with `id="world"`.
 - `content.js`: your words. Name, role, email, bio, journey, projects. Edit this one first.
 - `museum/`: the pictures on the Museum wall. Titles and order are in the `gallery` list in `content.js`.
+- `trees/pine.png`: the pine tree drawing. Replace it with another transparent PNG of the same name to change every pine.
 - `style.css`: colours, type and layout of the menus and rooms.
 - `game.js`: the island, characters, sound and rooms.
 

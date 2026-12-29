@@ -79,9 +79,12 @@ const blob=(cs,a,b,c)=>{for(const[x,y,r]of cs)el(x+3,y+5,r,r,a);for(const[x,y,r]
 const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 11 0Q0 6-9 0Z','#8a5a44');pa('M3 2Q4-20 5-46H8Q5-22 11 0Z','#6d4437');blob([[-26,-58,27],[27,-60,28],[0,-50,28],[-14,-88,28],[17,-92,27],[0,-108,21]],a,b,c);if(dots)for(let i=0;i<22;i++)el(-42+rnd()*84,-118+rnd()*80,3,3,dots)});
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
+// Pines use the drawing in trees/pine.png. The drawn pine above stands in if it cannot load, or if a pine is recoloured in build mode.
+const PINE=new Image(),PINEH=150,pineArt=()=>{const h=PINEH,w=h*PINE.naturalWidth/PINE.naturalHeight;return sprite(w,h,w/2,h-5,()=>g.drawImage(PINE,-w/2,5-h,w,h),PINE.naturalHeight/h)};
+const pineReady=new Promise(ok=>{PINE.onload=()=>{SP.pine=pineArt();for(const e of ents)if(e.id=='pine'&&!e.c)e.s=SP.pine;ok()};PINE.onerror=()=>ok()});PINE.src='trees/pine.png';
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
-  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#d08a26','#f0b13c','#ffd76f');SP.pine=pine();
+  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#d08a26','#f0b13c','#ffd76f');SP.pine=PINE.naturalWidth?pineArt():pine();
   SP.lamp=sprite(50,110,25,102,()=>{rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   SP.bush=bush();
@@ -542,7 +545,7 @@ size();$('twelcome').textContent=ME.welcome;$('tname').textContent=ME.island;$('
 const nav=document.createElement('nav');nav.id='tabs';nav.ariaLabel='Portfolio sections';const navDraw=()=>{nav.innerHTML=Object.entries(PLACES).map(([k,p])=>`<a href="#${k}"><svg viewBox="0 0 32 28" aria-hidden="true">${k=='about'?'<path d="M7 12v15M25 12v15" stroke="#3b2340" stroke-width="3"/><rect x="3" y="8" width="26" height="14" rx="2" fill="#1f7a74" stroke="#3b2340" stroke-width="2"/><path d="M7 11h6v7H7zM15 11h9v3h-9zM15 16h9v3h-9z" fill="#fff6e3"/><path d="M1 9 16 1l15 8z" fill="'+p.c+'" stroke="#3b2340" stroke-width="2" stroke-linejoin="round"/>':k=='journey'?'<path d="m11 27 2-19h6l2 19z" fill="#fff" stroke="#3b2340" stroke-width="2"/><path d="M12.300 14h7.400l.6 6h-8.600z" fill="'+p.c+'"/><path d="M11 8q5-10 10 0z" fill="'+p.c+'" stroke="#3b2340" stroke-width="2"/>':`<path d="M6 13h20v14H6z" fill="#fff6e3" stroke="#3b2340" stroke-width="2"/><path d="M2 14 8 3h16l6 11z" fill="${p.c}" stroke="#3b2340" stroke-width="2" stroke-linejoin="round"/><path d="M13 27v-6a3 3 0 0 1 6 0v6z" fill="#3b2340"/>`}${SHUT(k)?'<path d="m24.500 13-4 13h9l-4-13z" fill="#f07a2a" stroke="#3b2340" stroke-width="1.800" stroke-linejoin="round"/><path d="M19 26.500h12" stroke="#3b2340" stroke-width="2.600" stroke-linecap="round"/>':''}</svg>${esc(p.n)}${SHUT(k)?'<span class="sr"> (under construction)</span>':''}</a>`).join('');tabsNow()};$('hud').after(nav);
 nav.onclick=e=>{const a=e.target.closest('a');if(a&&!SHUT(a.hash.slice(1)))sfx.door()};
 async function boot(d={}){
-  try{await Promise.race([Promise.all([document.fonts.load('800 22px Grandstander'),document.fonts.load('700 17px Nunito')]),new Promise(r=>setTimeout(r,1500))])}catch{}
+  try{await Promise.race([Promise.all([document.fonts.load('800 22px Grandstander'),document.fonts.load('700 17px Nunito'),pineReady]),new Promise(r=>setTimeout(r,1500))])}catch{}
   buildSprites();if(d.world){world=d.world;dirty=true}await Promise.all(Object.keys(world.art).map(loadArt));buildWorld();navDraw();
   if(d.got){got=d.got;scarf=d.scarf;roseOut=d.roseOut;P.x=d.x;P.y=d.y;tod=d.tod;draft=d.draft||draft;setSound(d.soundOn!==false)}
   strokes=d.strokes||[];loadWall();
