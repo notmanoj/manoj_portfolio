@@ -82,7 +82,7 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:126,foot:3}};
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:126,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0}};
 const treeArt=({img:m,h,foot=5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-foot,()=>g.drawImage(m,-w/2,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
@@ -90,6 +90,7 @@ const buildSprites=()=>{
   SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#c84a05','#f27a0c','#ffa52e');SP.pine=pine();
   SP.lamp=sprite(56,124,28,115,()=>{g.scale(1.12,1.12);rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
+  SP.crystal=sprite(68,132,34,132,()=>{pa('M0-132L34-67L0 0L-34-67Z','#2f7ff0');pa('M0-132L-10-72L0 0L-34-67Z','#6fd8f7')});
   for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
@@ -148,7 +149,7 @@ const LAMPS=[[938,648],[1162,648],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
 const FENCE=[];for(let x=490;x<=560;x+=56)FENCE.push([x-10,640]);for(let x=700;x<=720;x+=56)FENCE.push([x,655]);
-const POND=[1350,960,92,52],FOUNT=[1050,745];
+const POND=[1350,960,92,52],CRYSTAL=[1050,760];
 const block=new Uint8Array(GW*GH),surf=new Uint8Array(GW*GH);
 let ents=[],terrain,NPC=[],LIGHT=[];const base=new Uint8Array(GW*GH);
 /* ---------- the editable island: saved inside the page in #world ---------- */
@@ -196,7 +197,9 @@ function stone(c,sure){if(!sure&&inQuad(c,k=>laid.has(k)))return false;inQuad(c,
   if(rnd()<.5){const q=c[rnd()*4|0];for(let i=0;i<1+rnd()*2;i++){const a=rnd()*TAU,x=q[0]+rnd()*6-3,y=q[1]+rnd()*5-2,l=5+rnd()*4;pa(`M${x} ${y}q${Math.cos(a)*l*.5-2} ${Math.sin(a)*l*.5-2} ${Math.cos(a)*l} ${Math.sin(a)*l}q${-Math.cos(a)*l*.5+3} ${-Math.sin(a)*l*.5+2} ${-Math.cos(a)*l} ${-Math.sin(a)*l}Z`,rnd()<.6?'#a9cb22':'#6b9a1c')}}
   return true}
 function pave(ds){laid=new Set();const[cx,cy]=[1050,760];
-  /* the plaza: rings of stones around the fountain */
+  /* the plaza: rings of stones, with the crystal floating over the middle */
+  const keep=seed;for(const[r0,n]of[[51,10],[26,6]])for(let i=0;i<n;i++){const a=(i+.3)/n*TAU,b=a+TAU/n-6.5/(r0+20),f=(t,q)=>[cx+Math.cos(t)*q,cy+Math.sin(t)*q*.66];stone([f(a,r0),f(b,r0),f(b,r0+20),f(a,r0+20)],1)}
+  stone([[cx-17,cy-11],[cx+17,cy-11],[cx+17,cy+11],[cx-17,cy+11]],1);seed=keep;
   for(let k=0;k<4;k++){const r0=76+k*25,r1=r0+20,n=13+k*4;for(let i=0;i<n;i++){const a=(i+k*.5)/n*TAU,b=a+TAU/n-6.500/r1,f=(t,q)=>[cx+Math.cos(t)*q,cy+Math.sin(t)*q*.66];stone([f(a,r0),f(b,r0),f(b,r1),f(a,r1)],1)}}
   const out=(x,y)=>((x-cx)/178)**2+((y-cy)/118)**2>1,sv=document.createElementNS('http://www.w3.org/2000/svg','path');
   /* the paths: rows across the way, one long stone, then two of unequal length */
@@ -231,7 +234,7 @@ function buildWorld(){
   terrain=t;
   // grids
   g.setTransform(1,0,0,1,0,0);const lay=k=>k;
-  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+14))**2+((y-py)/(ry+12))**2<1||((x-FOUNT[0])/62)**2+((y-FOUNT[1]-6)/28)**2<1)base[q]=1}
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+14))**2+((y-py)/(ry+12))**2<1||((x-CRYSTAL[0])/26)**2+((y-CRYSTAL[1])/13)**2<1)base[q]=1}
   buildEnts()}
 let SPOTS=[];
 function buildEnts(){
@@ -246,7 +249,7 @@ function buildEnts(){
   if(!world.items.some(q=>q.rose))roseOut=true;
   NPC=world.npcs.map((n,i)=>({...n,v:voice(n.n),l:(n.l||[]).filter(Boolean).length?n.l.filter(Boolean):['...'],ref:{t:'npc',i}}));
   for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:78,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
-  ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({fount:1,x:FOUNT[0],y:FOUNT[1]+30});SPOTS=spots()}
+  ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({crystal:1,x:CRYSTAL[0],y:CRYSTAL[1]});SPOTS=spots()}
 const free=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);return i>=0&&j>=0&&i<GW&&j<GH&&!block[j*GW+i]};
 const can=(x,y)=>free(x-8,y-5)&&free(x+8,y-5)&&free(x-8,y+3)&&free(x+8,y+3);
 function route(x0,y0,x1,y1){
@@ -270,7 +273,7 @@ const sfx={
   leave(){[79,76,72,67].forEach((m,i)=>beep(hz(m+5),.35,.08,'triangle',i*.06))},
   get(){[72,76,79,84,88].forEach((m,i)=>beep(hz(m),.45,.11,'triangle',i*.075));beep(hz(96),.8,.05,'sine',.4)},
   shake(){for(let i=0;i<6;i++)puff(3000+i*300,.08,.14,i*.05,.7)},
-  splash(){puff(1400,.35,.2,0,.8);beep(500,.2,.08,'sine',.05,1100)},
+  chime(){[1047,1319,1568,2093].forEach((f,i)=>beep(f,.5,.06,'sine',i*.09))},
   stamp(){puff(260,.12,.6,0,1);beep(110,.14,.25,'sine',0,60)},
   win(){[60,64,67,72,76,79,84].forEach((m,i)=>{beep(hz(m),1.400,.1,'triangle',i*.1);beep(hz(m+12),1,.04,'sine',i*.1+.05)})}
 };
@@ -312,7 +315,7 @@ const goto=(x,y,then)=>{path=route(P.x,P.y,x,y);goal=then||null};
 function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES[k].y+22,top:96,r:46,t:k=='about'?'Read':SHUT(k)?'Closed':'Enter',go:()=>enter(k)});
   for(const n of NPC)a.push({x:n.x,y:n.y+26,top:98,r:58,t:'Talk to '+n.n,go:()=>say(n)});
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
-  a.push({x:1050,y:800,top:110,r:42,t:'Splash',go:()=>{sfx.splash();burst(1050,715,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#9fe0e8'],34)}});
+  a.push({x:1050,y:800,top:222,r:42,t:'Touch the crystal',go:()=>{sfx.chime();burst(1050,665,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#4fd8ff','#3f7ff0'],34)}});
   a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
 function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ff9a1f','#e65a05']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
 function tell(n){talk={n,i:0,c:0,t:0};$('talk').hidden=false;$('talk').querySelector('b').textContent=n.n;path=[];line()}
@@ -382,7 +385,7 @@ addEventListener('resize',size);
 /* the lighthouse beam, pointing right: brightest at the lamp, fading with distance and towards both sides */
 let beamC;const beam=()=>{if(beamC)return beamC;const w=340,h=180,c=beamC=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=j-h/2+.5,r=Math.hypot(i,v)/w,t=Math.min(1,Math.abs(Math.atan2(v,i+18))/.25),k=(j*w+i)*4;d.data[k]=255;d.data[k+1]=232;d.data[k+2]=164;d.data[k+3]=Math.max(0,255*Math.max(0,1-r)**1.7*(1-t*t)**3+Math.random()-.5)}x.putImageData(d,0,0);return c};
-const mk=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);A=a.split(' '),B=b.split(' ');for(let i=0;i<=20;i++){const t=i/20,k=Math.min(1,t/.4);q.addColorStop(t,`rgb(${A.map((v,n)=>Math.round(lerp(+v,+B[n],k))).join(' ')}/${(.9*(1-t)**2).toFixed(3)})`)}x.fillStyle=q;x.fillRect(0,0,128,128);return c},glow=mk('255 214 130','255 180 90'),warm=mk('255 150 20','200 95 10');
+const mk=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);A=a.split(' '),B=b.split(' ');for(let i=0;i<=20;i++){const t=i/20,k=Math.min(1,t/.4);q.addColorStop(t,`rgb(${A.map((v,n)=>Math.round(lerp(+v,+B[n],k))).join(' ')}/${(.9*(1-t)**2).toFixed(3)})`)}x.fillStyle=q;x.fillRect(0,0,128,128);return c},glow=mk('255 214 130','255 180 90'),warm=mk('255 150 20','200 95 10'),cool=mk('110 215 255','50 120 255');
 let last=0,T=0,birdT=2;
 function update(dt){
   T+=dt;for(let i=0;i<4;i++)tint[i]=lerp(tint[i],TT[tod][i],Math.min(1,dt*2));
@@ -397,13 +400,17 @@ function update(dt){
     cam.x=lerp(cam.x,over?1085:clamp(P.x,200,1900),q);cam.y=lerp(cam.y,over?835+15/zo:clamp(P.y-30,240,1470),q)}
   if(iris!=irisT){iris=clamp(iris+Math.sign(irisT-iris)*dt*2.400,0,1);if(iris==0&&irisCb){const f=irisCb;irisCb=null;f()}}
   // pigments
-  DYE.forEach((d,i)=>{if(got.includes(i)||(i==5&&!roseOut)||inside)return;const x=i==5?rosePos[0]:d[2],y=i==5?rosePos[1]:d[3];if(Math.hypot(P.x-x,P.y-y)<30){got.push(i);scarf=d[1];sfx.get();burst(x,y-20,[d[1],'#fff6e3']);jars();if(got.length==6){scarf='rainbow';setTimeout(()=>{sfx.win();burst(P.x,P.y-60,DYE.map(d=>d[1]),90);toast('All six pigments! The fountain and your scarf run every colour.')},700)}else toast(d[0]+' pigment, '+got.length+' of 6. Your scarf soaks it up.');save()}});
+  DYE.forEach((d,i)=>{if(got.includes(i)||(i==5&&!roseOut)||inside)return;const x=i==5?rosePos[0]:d[2],y=i==5?rosePos[1]:d[3];if(Math.hypot(P.x-x,P.y-y)<30){got.push(i);scarf=d[1];sfx.get();burst(x,y-20,[d[1],'#fff6e3']);jars();if(got.length==6){scarf='rainbow';setTimeout(()=>{sfx.win();burst(P.x,P.y-60,DYE.map(d=>d[1]),90);toast('All six pigments! They circle the crystal now, and your scarf runs every colour.')},700)}else toast(d[0]+' pigment, '+got.length+' of 6. Your scarf soaks it up.');save()}});
   near=null;if(!inside&&!talk&&iris==1&&!P.sit){let b=1;for(const s of SPOTS){const q=Math.hypot(P.x-s.x,P.y-s.y)/s.r;if(q<b){b=q;near=s}}}
   if(talk){talk.t+=dt;const s=talk.n.l[talk.i];while(talk.t>.028&&talk.c<s.length){talk.t-=.028;const ch=s[talk.c++];if(talk.c%2&&/\w/.test(ch))beep(talk.n.v*(1+(ch.charCodeAt(0)%9)*.07),.06,.07,'square');$('talk').children[1].textContent=s.slice(0,talk.c)}if(talk.c>=s.length)talk.t=0}
   if(ac){const e=Math.hypot((P.x-1050)/1100,(P.y-770)/730);seaG.gain.value=inside?.015:clamp((e-.3)*.4,.03,.26);if((birdT-=dt)<0&&!inside){birdT=2+Math.random()*5;if(tod==2)for(let i=0;i<4;i++)beep(4200,.03,.018,'sine',i*.06);else{const f=1900+Math.random()*1200;for(let i=0;i<3;i++)beep(f*(1+i*.08),.08,.025,'sine',i*.1,f*1.300)}}}
   parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.vy+=p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(const e of ents)if(e.shake)e.shake=Math.max(0,e.shake-dt*1.500);if(mark&&(mark.t-=dt*2)<0)mark=null}
 const jarDraw=(x,y,c)=>{const b=calm?0:Math.sin(T*3+x)*3;soft(x+2,y,18,7,.42);rr(x-10,y-27+b,20,23,6,'#fff');rr(x-7.500,y-20+b,15,14,4,c);rr(x-8,y-32+b,16,7,3,INK);el(x-4,y-17+b,2,4,'rgb(255 255 255/.7)')};
-function fountain(x,y){const cs=got.length==6?DYE.map(d=>d[1]):null;y-=30;soft(x+8,y+16,98,54,.42);el(x,y+10,64,36,'#b8a6b4');el(x,y+2,64,36,'#e9dfe6');el(x,y+2,53,28,'#3fb0bd');el(x,y+5,48,23,'#6fd3d8');rr(x-8,y-44,16,48,5,'#d3c4cf');el(x,y-44,30,12,'#b8a6b4');el(x,y-47,30,12,'#e9dfe6');el(x,y-47,24,8,'#6fd3d8');for(let i=0;i<14;i++){const f=((calm?.4:T*.9)+i/14*2)%1,a=i/14*TAU;g.globalAlpha=1-f*.5;el(x+Math.cos(a)*f*40,y-62-Math.sin(f*Math.PI)*22+f*62+Math.sin(a)*f*14,3.200,4,cs?cs[i%6]:'#e3fafd')}g.globalAlpha=1}
+/* the crystal hangs over the plaza and drifts slowly up and down; its shadow tightens as it sinks. All six pigments orbit it once found */
+const lift=()=>calm?0:Math.sin(T*1.1);
+function crystal(x,y){const u=lift(),cy=y-36-u*9;soft(x,y,70+u*7,30+u*3,.36-u*.06);
+  const orb=front=>{if(got.length==6)DYE.forEach((d,i)=>{const a=i/6*TAU+(calm?.4:T*.7),s=Math.sin(a);if(s>0==front)el(x+Math.cos(a)*54,cy-60+s*15,6+s,6+s,d[1])})};
+  orb(false);if(!building&&P.y<y-4&&P.y>y-150&&Math.abs(P.x-x)<44)g.globalAlpha=.55;put(SP.crystal,x,cy);g.globalAlpha=1;orb(true)}
 function easel(x,y){soft(x+6,y,66,14,.4);pa(`M${x-32} ${y}L${x-10} ${y-116}M${x+32} ${y}L${x+10} ${y-116}`,0,'#8a5a44',7);rr(x-50,y-106,100,70,5,'#c57f4a');rr(x-45,y-101,90,57,2,'#fffdf6');if(doodle)g.drawImage(doodle,x-45,y-101,90,56.250);else{text('Draw',x,y-81,18);text('here',x,y-62,18)}rr(x-54,y-39,108,7,3,'#8a5a44')}
 /* The main character is one picture sheet: 7 poses across, 3 down, each w by h, standing on (ax, ay). size makes the character bigger or smaller.
    Order: front, right, left, back, walk right 1 to 4, walk left 1 to 4, sit, sit smiling,
@@ -445,7 +452,7 @@ function draw(){
   const list=ents.filter(e=>e.x>L-220&&e.x<R+220&&e.y>U-20&&e.y<D+420);list.push({pl:1,x:P.x,y:P.y+(P.sit?3:0)});DYE.forEach((c,i)=>{if(!got.includes(i)&&(i<5||roseOut))list.push({jar:c[1],x:i==5?rosePos[0]:c[2],y:i==5?rosePos[1]:c[3]})});
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
-    if(e.pl){me(P.x,P.sit?P.y-(TART.bench.img?14:10):P.y,P.dir,P.ph,P.mv,null,P.sit);continue}if(e.jar){jarDraw(e.x,e.y,e.jar);continue}if(e.fount){fountain(e.x,e.y);continue}if(e.easel){easel(e.x,e.y);continue}
+    if(e.pl){me(P.x,P.sit?P.y-(TART.bench.img?14:10):P.y,P.dir,P.ph,P.mv,null,P.sit);continue}if(e.jar){jarDraw(e.x,e.y,e.jar);continue}if(e.crystal){crystal(e.x,e.y);continue}if(e.easel){easel(e.x,e.y);continue}
     if(e.npc){g.save();g.translate(e.x,e.y);soft(3,0,32,12,.42);const b=calm?0:Math.sin(T*2.4+e.x)*.02,hop=talk&&talk.n==e.npc&&talk.c<talk.n.l[talk.i].length?Math.abs(Math.sin(T*14))*4:0;g.translate(0,-hop);g.scale((1-b)*e.z*(e.f?-1:1),(1+b)*e.z);e.s?put(e.s,0,0):critter[e.npc.k]?critter[e.npc.k]():player(0,0,0,0,false,e.npc.look?.scarf||'#34b3a0',e.npc.look);g.restore();continue}
     const behind=!building&&P.y<e.y-4&&(e.house?Math.abs(P.x-e.x)<e.bw*e.z*.6&&P.y>e.y-e.bh*e.z:e.own?Math.abs(P.x-e.x)<e.bw*e.z*.5&&P.y>e.y-e.bh*e.z:e.tree&&Math.abs(P.x-e.x)<48&&P.y>e.y-120);if(behind)g.globalAlpha=.5;
     {g.save();g.translate(e.x,e.y);g.scale(e.f?-e.z:e.z,e.z);if(e.tree){const k=(calm?0:Math.sin(T*1.100+e.ph)*.018)+Math.sin(T*38)*.07*e.shake;g.transform(1,0,-k,1,0,0)}put(e.s,0,0);g.restore()}g.globalAlpha=1;
@@ -454,7 +461,7 @@ function draw(){
   // time of day
   if(building)outline();
   if(tint[3]>.02&&!building){g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${tint.slice(0,3).map(Math.round)})`;g.fillRect(L-5,U-5,R-L+10,D-U+10);g.globalCompositeOperation='lighter';
-    g.globalAlpha=tint[3]**2*.75;for(const[x,y,r,o]of LIGHT)if(x>L-r&&x<R+r&&y>U-r&&y<D+r)g.drawImage(o?warm:glow,x-r,y-r,r*2,r*2);
+    g.globalAlpha=tint[3]**2*.75;for(const[x,y,r,o]of LIGHT)if(x>L-r&&x<R+r&&y>U-r&&y<D+r)g.drawImage(o?warm:glow,x-r,y-r,r*2,r*2);g.drawImage(cool,CRYSTAL[0]-150,CRYSTAL[1]-102-lift()*9-150,300,300);
     for(const lh of ents.filter(e=>e.house=='journey')){const lx=lh.x,ly=lh.y+(HART.journey.img?HART.journey.lamp:-335)*lh.z,a=calm?2.600:T*.5;g.globalAlpha=tint[3]*.5;for(const o of[0,Math.PI]){g.save();g.translate(lx,ly);g.rotate(a+o);g.drawImage(beam(),0,-180,680,360);g.restore()}}
     g.globalAlpha=tint[3];if(tod==2)for(let i=0;i<24;i++){const x=600+(i*211)%1000+Math.sin(T*.7+i)*26,y=560+(i*149)%640+Math.cos(T*.6+i*2)*20,r=8+4*Math.sin(T*2+i);g.drawImage(glow,x-r,y-r,r*2,r*2)}
     g.globalAlpha=1;g.globalCompositeOperation='source-over'}
