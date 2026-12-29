@@ -82,13 +82,13 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:112,foot:3}};
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:126,foot:3}};
 const treeArt=({img:m,h,foot=5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-foot,()=>g.drawImage(m,-w/2,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
   SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#c84a05','#f27a0c','#ffa52e');SP.pine=pine();
-  SP.lamp=sprite(50,110,25,102,()=>{rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
+  SP.lamp=sprite(56,124,28,115,()=>{g.scale(1.12,1.12);rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
@@ -144,7 +144,7 @@ const NPC0=[
   {k:'frog',n:'Olive',x:1440,y:975,v:130,l:['Shh. The pond is thinking.','That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.','The board outside the museum is for everyone. Draw something and it stays up.']}];
 const DYE=[['Coral','#f2604d',1050,1605],['Marigold','#ffb52e',470,690],['Teal','#1fa593',1220,195],['Blueberry','#3f7fd6',1185,1300],['Violet','#8d5fc9',1790,820],['Rose','#f0719a',0,0]];
 const TREES=[['green',800,440],['green',430,430,1],['pine',540,370],['pine',830,300],['pine',760,330],['pine',1290,310],['pine',1370,360],['gold',1240,420],['green',1850,620],['gold',1690,730],['green',420,860],['gold',360,770],['pine',560,1200],['green',830,1000],['green',1190,1180],['pine',1500,1190],['pine',1430,1230],['green',1780,1000],['pine',330,650],['pine',960,215],['pine',1130,205],['pine',420,330],['pine',640,240],['green',330,520],['pine',250,560],['green',150,800],['green',540,1275],['gold',710,1330],['gold',1530,1330],['pine',1500,1262],['green',1925,870],['pine',1870,1070],['pine',1800,430],['pine',1500,245]];
-const LAMPS=[[935,720],[1165,720],[1000,1090],[1560,1040]];
+const LAMPS=[[938,648],[1162,648],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
 const FENCE=[];for(let x=490;x<=560;x+=56)FENCE.push([x-10,640]);for(let x=700;x<=720;x+=56)FENCE.push([x,655]);
@@ -241,8 +241,8 @@ function buildEnts(){
     if(!own)for(const[a,b,r]of GLOWS[q.shape])LIGHT.push([q.x+a*z,q.y+b*z,(r||64)*z,!r])};
   for(const k in PLACES)house(world.houses[k],{t:'house',i:k});
   world.items.forEach((q,i)=>{const ref={t:'item',i},z=q.s||1;if(q.a=='house')return house(q,ref);const own=world.art[q.a],s=own?artSp(q.a,AH.thing):plantSp(q.a,q.c);if(!s)return;const tr=TREEK.includes(q.a);
-    ents.push({s,id:q.a,x:q.x,y:q.y,z,f:q.f,tree:tr,own:!!own,rose:q.rose,c:q.c,ph:(i*2.3)%9,shake:0,bench:q.a=='bench',msg:q.m,bw:own?s.w:tr?96:q.a=='bench'?96:q.a=='bush'?70:q.a=='fence'?56:30,bh:own?s.h:tr?132:q.a=='lamp'?100:44,ref});
-    const w=(own?s.w*.55:tr?24:q.a=='lamp'?10:q.a=='bench'?84:q.a=='bush'?48:52)*z;solid(q.x-w/2,q.y-(own||tr?14:12)*z,w,(own||tr?14:8)*z);if(q.a=='lamp')LIGHT.push([q.x,q.y-86*z,130*z]);if(q.rose)rosePos=[q.x,q.y+32]});
+    ents.push({s,id:q.a,x:q.x,y:q.y,z,f:q.f,tree:tr,own:!!own,rose:q.rose,c:q.c,ph:(i*2.3)%9,shake:0,bench:q.a=='bench',msg:q.m,bw:own?s.w:tr?96:q.a=='bench'?96:q.a=='bush'?70:q.a=='fence'?56:30,bh:own?s.h:tr?132:q.a=='lamp'?112:44,ref});
+    const w=(own?s.w*.55:tr?24:q.a=='lamp'?10:q.a=='bench'?84:q.a=='bush'?48:52)*z;solid(q.x-w/2,q.y-(own||tr?14:12)*z,w,(own||tr?14:8)*z);if(q.a=='lamp')LIGHT.push([q.x,q.y-96*z,145*z]);if(q.rose)rosePos=[q.x,q.y+32]});
   if(!world.items.some(q=>q.rose))roseOut=true;
   NPC=world.npcs.map((n,i)=>({...n,v:voice(n.n),l:(n.l||[]).filter(Boolean).length?n.l.filter(Boolean):['...'],ref:{t:'npc',i}}));
   for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:78,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
@@ -437,11 +437,10 @@ function draw(){
   g.drawImage(terrain,X0,Y0,W,H);
   put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
-  // soft ground shadows
+  // soft ground shadows, none under buildings and benches
   for(const e of ents){const z=e.z,x=e.x,y=e.y;
-    if(e.house=='board'){soft(x+26*z,y-10*z,168*z,36*z,.34);for(const k of[-86,86])soft(x+k*z,y,34*z,11*z,.4)}
-    else if(e.house){const a=HART[e.house]?.img&&HART[e.house],w=(a?a.w:e.house=='art'?e.s.w:HW[e.house])*z,b=a?a.dy*z:0,k=a?.17:.11;soft(x+w*.07,y+b-w*k*(a?.62:.3),w*(a?.68:.72),w*k*1.35,.52);if(!a)soft(x,y+2*z,w*.6,17*z,.42)}
-    else if(e.tree)soft(x+8*z,y,60*z,21*z,.46);
+    if(e.house||e.bench)continue;
+    if(e.tree)soft(x+8*z,y,60*z,21*z,.46);
     else if(e.id||e.own)soft(x+4*z,y,Math.max(20,e.bw*.68)*z,Math.max(8,Math.min(18,e.bw*.17))*z,.36)}
   const list=ents.filter(e=>e.x>L-220&&e.x<R+220&&e.y>U-20&&e.y<D+420);list.push({pl:1,x:P.x,y:P.y+(P.sit?3:0)});DYE.forEach((c,i)=>{if(!got.includes(i)&&(i<5||roseOut))list.push({jar:c[1],x:i==5?rosePos[0]:c[2],y:i==5?rosePos[1]:c[3]})});
   list.sort((a,b)=>a.y-b.y);
@@ -662,7 +661,7 @@ function panel(){if(!building)return;const f=document.activeElement?.id,top=$('p
   :`<p>Tap to add, then drag it into place. Tap anything on the map to change it.</p><h3>Make your own</h3>${ownArt('newthing')}${myArt('thing')}<h3>Trees and plants</h3><div class="grid">${[...TREEK,'bush'].map(k=>tile('new:'+k,'sp:'+k,NAMES[k])).join('')}</div><h3>Things</h3><div class="grid">${['lamp','bench','fence'].map(k=>tile('new:'+k,'sp:'+k,NAMES[k])).join('')}</div><h3>Start over</h3><div class="chips"><button data-do="clear">Clear all plants</button><button data-do="reset">Original island</button></div>`;
   $('pbody').scrollTop=was==panel.s?top:0;if(f&&was==panel.s)$(f)?.focus({preventScroll:true});previews()}
 function previews(){document.querySelectorAll('#pbody [data-pv]').forEach(c=>{const[k,v]=c.dataset.pv.split(':'),o=g;g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,160,160);const fit=(s,bw,bh)=>{const z=Math.min(146/bw,146/bh);g.setTransform(z,0,0,z,80,80+bh*z/2-2);put(s,0,0)},ch=f=>{g.setTransform(1.700,0,0,1.700,80,146);f()};
-  if(k=='sp')fit(SP[v],v=='lamp'?50:100,v=='lamp'?104:v=='bush'||v=='fence'||v=='bench'?56:140);else if(k=='hs')fit(houseSp(v,...HD[v],''),HW[v]+60,HH[v]+6);else if(k=='sec'){const q=world.houses[v];q.art&&IMG[q.art]?fit(artSp(q.art,100),artSp(q.art,100).w,100):fit(houseSp(q.shape,q.r,q.w,q.d,''),HW[q.shape]+60,HH[q.shape]+6)}
+  if(k=='sp')fit(SP[v],v=='lamp'?56:100,v=='lamp'?126:v=='bush'||v=='fence'||v=='bench'?56:140);else if(k=='hs')fit(houseSp(v,...HD[v],''),HW[v]+60,HH[v]+6);else if(k=='sec'){const q=world.houses[v];q.art&&IMG[q.art]?fit(artSp(q.art,100),artSp(q.art,100).w,100):fit(houseSp(q.shape,q.r,q.w,q.d,''),HW[q.shape]+60,HH[q.shape]+6)}
   else if(k=='art'){const s=artSp(v,100);if(!s.none)fit(s,s.w,100)}else if(k=='crit')ch(critter[v]);else if(k=='person')ch(()=>player(0,0,0,0,false,'#34b3a0',{hs:'curly',ht:'none',coat:'#ffb52e',hair:'#2b2030',sk:'#a9673f'}));
   else if(k=='me')ch(()=>{const m=world.me;heroOn()?heroStill(76):m.art&&IMG[m.art]?put(artSp(m.art,76),0,0):player(0,0,0,0,false,scarf,m.look)});else if(k=='npc'||k=='n'){const n=k=='npc'?{...obj(),k:'person',art:0}:world.npcs[v];ch(()=>n.art&&IMG[n.art]?put(artSp(n.art,76),0,0):critter[n.k]?critter[n.k]():player(0,0,0,0,false,n.look?.scarf||'#34b3a0',n.look))}g=o})}
 $('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;sel=null;sfx.ui();panel()}};
