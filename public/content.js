@@ -17,7 +17,7 @@ const ME={
     {t:'Kiosk Nine',k:'Packaging',y:2024,a:'fruit',d:'Labels for a fruit stand that sells whatever arrived that morning, built from four shapes and a rubber stamp.',r:'Packaging, print'},
     {t:'Loop Garden',k:'Game',y:2023,a:'garden',d:'A toy garden where every plant is a note. Water a row and it plays; let it go wild and it improvises.',r:'Game design, art, sound'}],
   // Museum pictures: {t:'Title', d:'A line about it', src:'image'}. Empty frames show until there is at least one.
-  photo:'', // your photo for the About me board. Until there is one, your character stands in.
+  photo:'about/manoj.jpg', // your photo for the About me board, best at 5:6. Leave it empty and your character stands in.
   // Articles: {t:'Title', d:'One line', url:'https://...'}. The building stays under construction until there is one.
   articles:[],
   gallery:[
