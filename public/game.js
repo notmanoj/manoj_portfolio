@@ -400,17 +400,16 @@ function update(dt){
     cam.x=lerp(cam.x,over?1085:clamp(P.x,200,1900),q);cam.y=lerp(cam.y,over?835+15/zo:clamp(P.y-30,240,1470),q)}
   if(iris!=irisT){iris=clamp(iris+Math.sign(irisT-iris)*dt*2.400,0,1);if(iris==0&&irisCb){const f=irisCb;irisCb=null;f()}}
   // pigments
-  DYE.forEach((d,i)=>{if(got.includes(i)||(i==5&&!roseOut)||inside)return;const x=i==5?rosePos[0]:d[2],y=i==5?rosePos[1]:d[3];if(Math.hypot(P.x-x,P.y-y)<30){got.push(i);scarf=d[1];sfx.get();burst(x,y-20,[d[1],'#fff6e3']);jars();if(got.length==6){scarf='rainbow';setTimeout(()=>{sfx.win();burst(P.x,P.y-60,DYE.map(d=>d[1]),90);toast('All six pigments! They circle the crystal now, and your scarf runs every colour.')},700)}else toast(d[0]+' pigment, '+got.length+' of 6. Your scarf soaks it up.');save()}});
+  DYE.forEach((d,i)=>{if(got.includes(i)||(i==5&&!roseOut)||inside)return;const x=i==5?rosePos[0]:d[2],y=i==5?rosePos[1]:d[3];if(Math.hypot(P.x-x,P.y-y)<30){got.push(i);scarf=d[1];sfx.get();burst(x,y-20,[d[1],'#fff6e3']);jars();if(got.length==6){scarf='rainbow';setTimeout(()=>{sfx.win();burst(P.x,P.y-60,DYE.map(d=>d[1]),90);toast('All six pigments! Your scarf runs every colour.')},700)}else toast(d[0]+' pigment, '+got.length+' of 6. Your scarf soaks it up.');save()}});
   near=null;if(!inside&&!talk&&iris==1&&!P.sit){let b=1;for(const s of SPOTS){const q=Math.hypot(P.x-s.x,P.y-s.y)/s.r;if(q<b){b=q;near=s}}}
   if(talk){talk.t+=dt;const s=talk.n.l[talk.i];while(talk.t>.028&&talk.c<s.length){talk.t-=.028;const ch=s[talk.c++];if(talk.c%2&&/\w/.test(ch))beep(talk.n.v*(1+(ch.charCodeAt(0)%9)*.07),.06,.07,'square');$('talk').children[1].textContent=s.slice(0,talk.c)}if(talk.c>=s.length)talk.t=0}
   if(ac){const e=Math.hypot((P.x-1050)/1100,(P.y-770)/730);seaG.gain.value=inside?.015:clamp((e-.3)*.4,.03,.26);if((birdT-=dt)<0&&!inside){birdT=2+Math.random()*5;if(tod==2)for(let i=0;i<4;i++)beep(4200,.03,.018,'sine',i*.06);else{const f=1900+Math.random()*1200;for(let i=0;i<3;i++)beep(f*(1+i*.08),.08,.025,'sine',i*.1,f*1.300)}}}
   parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.vy+=p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(const e of ents)if(e.shake)e.shake=Math.max(0,e.shake-dt*1.500);if(mark&&(mark.t-=dt*2)<0)mark=null}
 const jarDraw=(x,y,c)=>{const b=calm?0:Math.sin(T*3+x)*3;soft(x+2,y,18,7,.42);rr(x-10,y-27+b,20,23,6,'#fff');rr(x-7.500,y-20+b,15,14,4,c);rr(x-8,y-32+b,16,7,3,INK);el(x-4,y-17+b,2,4,'rgb(255 255 255/.7)')};
-/* the crystal hangs over the plaza and drifts slowly up and down; its shadow tightens as it sinks. All six pigments orbit it once found */
+/* the crystal hangs over the plaza and drifts slowly up and down; its shadow tightens as it sinks. */
 const lift=()=>calm?0:Math.sin(T*1.1);
 function crystal(x,y){const u=lift(),cy=y-36-u*9;soft(x,y,70+u*7,30+u*3,.36-u*.06);
-  const orb=front=>{if(got.length==6)DYE.forEach((d,i)=>{const a=i/6*TAU+(calm?.4:T*.7),s=Math.sin(a);if(s>0==front)el(x+Math.cos(a)*54,cy-60+s*15,6+s,6+s,d[1])})};
-  orb(false);if(!building&&P.y<y-4&&P.y>y-150&&Math.abs(P.x-x)<44)g.globalAlpha=.55;put(SP.crystal,x,cy);g.globalAlpha=1;orb(true)}
+  if(!building&&P.y<y-4&&P.y>y-150&&Math.abs(P.x-x)<44)g.globalAlpha=.55;put(SP.crystal,x,cy);g.globalAlpha=1}
 function easel(x,y){soft(x+6,y,66,14,.4);pa(`M${x-32} ${y}L${x-10} ${y-116}M${x+32} ${y}L${x+10} ${y-116}`,0,'#8a5a44',7);rr(x-50,y-106,100,70,5,'#c57f4a');rr(x-45,y-101,90,57,2,'#fffdf6');if(doodle)g.drawImage(doodle,x-45,y-101,90,56.250);else{text('Draw',x,y-81,18);text('here',x,y-62,18)}rr(x-54,y-39,108,7,3,'#8a5a44')}
 /* The main character is one picture sheet: 7 poses across, 3 down, each w by h, standing on (ax, ay). size makes the character bigger or smaller.
    Order: front, right, left, back, walk right 1 to 4, walk left 1 to 4, sit, sit smiling,
