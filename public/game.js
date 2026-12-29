@@ -82,14 +82,15 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150}};
-const treeArt=({img:m,h})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-5,()=>g.drawImage(m,-w/2,5-h,w,h),m.naturalHeight/h)};
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3}};
+const treeArt=({img:m,h,foot=5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-foot,()=>g.drawImage(m,-w/2,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
-  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#d08a26','#f0b13c','#ffd76f');SP.pine=pine();for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
+  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#d08a26','#f0b13c','#ffd76f');SP.pine=pine();
   SP.lamp=sprite(50,110,25,102,()=>{rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
+  for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
   SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')})};
@@ -445,7 +446,7 @@ function draw(){
   const list=ents.filter(e=>e.x>L-220&&e.x<R+220&&e.y>U-20&&e.y<D+420);list.push({pl:1,x:P.x,y:P.y+(P.sit?3:0)});DYE.forEach((c,i)=>{if(!got.includes(i)&&(i<5||roseOut))list.push({jar:c[1],x:i==5?rosePos[0]:c[2],y:i==5?rosePos[1]:c[3]})});
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
-    if(e.pl){me(P.x,P.sit?P.y-10:P.y,P.dir,P.ph,P.mv,null,P.sit);continue}if(e.jar){jarDraw(e.x,e.y,e.jar);continue}if(e.fount){fountain(e.x,e.y);continue}if(e.easel){easel(e.x,e.y);continue}
+    if(e.pl){me(P.x,P.sit?P.y-(TART.bench.img?14:10):P.y,P.dir,P.ph,P.mv,null,P.sit);continue}if(e.jar){jarDraw(e.x,e.y,e.jar);continue}if(e.fount){fountain(e.x,e.y);continue}if(e.easel){easel(e.x,e.y);continue}
     if(e.npc){g.save();g.translate(e.x,e.y);soft(3,0,32,12,.42);const b=calm?0:Math.sin(T*2.4+e.x)*.02,hop=talk&&talk.n==e.npc&&talk.c<talk.n.l[talk.i].length?Math.abs(Math.sin(T*14))*4:0;g.translate(0,-hop);g.scale((1-b)*e.z*(e.f?-1:1),(1+b)*e.z);e.s?put(e.s,0,0):critter[e.npc.k]?critter[e.npc.k]():player(0,0,0,0,false,e.npc.look?.scarf||'#34b3a0',e.npc.look);g.restore();continue}
     const behind=!building&&P.y<e.y-4&&(e.house?Math.abs(P.x-e.x)<e.bw*e.z*.6&&P.y>e.y-e.bh*e.z:e.own?Math.abs(P.x-e.x)<e.bw*e.z*.5&&P.y>e.y-e.bh*e.z:e.tree&&Math.abs(P.x-e.x)<48&&P.y>e.y-120);if(behind)g.globalAlpha=.5;
     {g.save();g.translate(e.x,e.y);g.scale(e.f?-e.z:e.z,e.z);if(e.tree){const k=(calm?0:Math.sin(T*1.100+e.ph)*.018)+Math.sin(T*38)*.07*e.shake;g.transform(1,0,-k,1,0,0)}put(e.s,0,0);g.restore()}g.globalAlpha=1;
