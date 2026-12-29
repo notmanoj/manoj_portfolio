@@ -158,7 +158,7 @@ const cache=new Map(),memo=(k,f)=>{if(!cache.has(k)){if(cache.size>60)cache.dele
 // Buildings that use a picture from buildings/ in place of the drawn one: w is the width on the island, dx and dy slide it so the door meets the path,
 // sign is the height of the name sign, and glow lists its lights at night.
 // The drawn building stands in until the picture loads, or if it cannot.
-const HART={worksite:{src:'buildings/works.webp',w:420,dx:7,dy:14,sign:-141,glow:[[-101,-86],[92,-95],[0,-80]]},
+const HART={worksite:{src:'buildings/works.webp',w:334,dx:5,dy:11,sign:-116,glow:[[-80,-68],[73,-75],[0,-64]]},
   sketches:{src:'buildings/museum.webp',w:310,dx:-8,dy:6,sign:-110,glow:[[-55,-62],[55,-62],[0,-160],[-125,-46],[112,-54]]}};
 const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;HW[k]=a.w-20;GLOWS[k]=a.glow;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
 const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(a.w+40,a.h+20,a.w/2+20,a.h+4,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,a.dx-a.w/2,a.dy-a.h,a.w,a.h);plaque(n,a.sign)},2.5);seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
