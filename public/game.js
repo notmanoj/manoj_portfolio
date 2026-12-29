@@ -82,10 +82,10 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},boat:{src:'things/boat.webp',h:205,foot:38,dip:26},
   hog:{src:'characters/fox.webp',h:90,foot:3,views:4},duck:{src:'characters/rabbit.webp',h:90,foot:3,views:4},frog:{src:'characters/bear.webp',h:90,foot:3,views:4}};
-/* a picture with views holds the front, back, left and right side by side, in the order of the walking directions */
-const treeArt=({img:m,h,foot=5,views:n=1})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h),H/h));return Object.assign(v[0],{v})};
+/* dip fades out the bottom of a picture that sits in water. A picture with views holds the front, back, left and right side by side, in the order of the walking directions */
+const treeArt=({img:m,h,foot=5,views:n=1,dip})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>{g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h);if(dip){const f=g.createLinearGradient(0,foot-dip,0,foot-dip*.35);f.addColorStop(0,'rgb(0 0 0/0)');f.addColorStop(1,'#000');g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(-w/2,foot-dip,w,dip);g.globalCompositeOperation='source-over'}},H/h));return Object.assign(v[0],{v})};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
@@ -94,10 +94,11 @@ const buildSprites=()=>{
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   SP.crystal=sprite(68,132,34,132,()=>{pa('M0-132L34-67L0 0L-34-67Z','#2f7ff0');pa('M0-132L-10-72L0 0L-34-67Z','#6fd8f7')});
   SP.pond=sprite(236,146,118,143,()=>{const px=0,py=-70,[,,rx,ry]=POND;el(px,py+2,rx+12,ry+11,'#caa36a');for(let i=0;i<26;i++){const a=i/26*TAU;el(px+Math.cos(a)*(rx+7),py+Math.sin(a)*(ry+7),9+rnd()*5,7+rnd()*3,rnd()<.5?'#b7b3bf':'#d2ced6')}el(px,py,rx,ry,'#2b8f9e');el(px,py+7,rx-5,ry-8,'#4cbcc0');for(const[a,b]of[[-45,12],[-20,-20],[38,18],[55,-10]]){el(px+a,py+b,14,8,'#5cae57');poly('#4cbcc0',px+a,py+b,px+a+16,py+b-5,px+a+16,py+b+4);if(a>0){el(px+a-2,py+b-5,5,5,'#ff9db4');el(px+a-2,py+b-6,2,2,'#ffe58a')}}});
-  for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
-  SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')})};
+  SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')});
+  // pictures that have loaded replace the drawings above
+  for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k])};
 
 /* ---------- people ---------- */
 const LOOK={sk:'#d79a72',hair:'#4a2b3f',coat:'#f5ecd9',leg:'#4668ad',hat:'#c43d2d',hs:'bob',ht:'beret'};
@@ -149,14 +150,14 @@ const facing=n=>{const x=P.x-n.x,y=P.y-n.y;return building||Math.hypot(x,y)>120?
 const NPC0=[
   {k:'hog',n:'Bramble',x:870,y:655,v:190,l:['Oh, a visitor! Welcome to '+ME.name.split(' ')[0]+"'s island.",'Every house here is a part of the portfolio. Walk up to a door and it opens.','Someone knocked over the pigment jars, too. Six of them. If you find one, it dyes your scarf.']},
   {k:'duck',n:'Pim',x:790,y:1150,v:300,l:['Post! Well, no post. But there could be.','Write a card in the post office behind me and I will look very busy about it.','I dropped something shiny at the end of the pier this morning.']},
-  {k:'frog',n:'Olive',x:1472,y:980,v:130,l:['Shh. The pond is thinking.','That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.','The board outside the museum is for everyone. Draw something and it stays up.']}];
+  {k:'frog',n:'Olive',x:1472,y:980,v:130,l:['Shh. The pond is thinking.','That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.','The board outside the museum is for drawing. Go on, leave a doodle.']}];
 const DYE=[['Coral','#f2604d',1050,1605],['Marigold','#ffb52e',470,690],['Teal','#1fa593',1220,195],['Blueberry','#3f7fd6',1185,1300],['Violet','#8d5fc9',1790,820],['Rose','#f0719a',0,0]];
 const TREES=[['green',800,440],['green',430,430,1],['pine',540,370],['pine',830,300],['pine',760,330],['pine',1290,310],['pine',1370,360],['gold',1240,420],['green',1850,620],['gold',1690,730],['green',420,860],['gold',360,770],['pine',560,1200],['green',830,1000],['green',1190,1180],['pine',1500,1190],['pine',1430,1230],['green',1780,1000],['pine',330,650],['pine',960,215],['pine',1130,205],['pine',420,330],['pine',640,240],['green',330,520],['pine',250,560],['green',150,800],['green',540,1275],['gold',710,1330],['gold',1530,1330],['pine',1500,1262],['green',1925,870],['pine',1870,1070],['pine',1800,430],['pine',1500,245]];
 const LAMPS=[[938,648],[1162,648],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
 const FENCE=[];for(let x=490;x<=560;x+=56)FENCE.push([x-10,640]);for(let x=700;x<=720;x+=56)FENCE.push([x,655]);
-const POND=[1350,960,92,52],CRYSTAL=[1050,760];
+const POND=[1350,960,92,52],CRYSTAL=[1050,760],BOAT=[1214,1602];
 const block=new Uint8Array(GW*GH),surf=new Uint8Array(GW*GH);
 let ents=[],terrain,NPC=[],LIGHT=[];const base=new Uint8Array(GW*GH);
 /* ---------- the editable island: saved inside the page in #world ---------- */
@@ -320,12 +321,14 @@ function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES
   for(const n of NPC)a.push({x:n.x,y:n.y+26,top:110,r:58,t:'Talk to '+n.n,go:()=>say(n)});
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
   a.push({x:1050,y:800,top:222,r:42,t:'Touch the crystal',go:()=>{sfx.chime();burst(1050,665,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#4fd8ff','#3f7ff0'],34)}});
-  a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
+  a.push({x:1066,y:1560,top:112,r:62,t:'Set sail',go:sail});a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:easelTalk});return a}
+/* the boat at the pier */
+const sail=()=>{P.dir=3;P.mv=false;tell({n:'The boat',v:170,l:["Other islands will unlock soon. The sails are ready, we're just waiting for the right wind!"]})};
 function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ff9a1f','#e65a05']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
 function tell(n){talk={n,i:0,c:0,t:0};$('talk').hidden=false;$('talk').querySelector('b').textContent=n.n;path=[];line()}
 function say(n){const sd=P.x<n.x?-1:1;for(const q of[sd,-sd])if(can(n.x+q*46,n.y+6)){P.x=n.x+q*46;P.y=n.y+6;P.dir=q<0?3:2;break}P.mv=false;tell(n)}
 function line(){const s=talk.n.l[talk.i];talk.c=0;$('talk').children[1].textContent='';$('talk').children[2].textContent=s}
-function nextLine(){if(!talk)return;const s=talk.n.l[talk.i];if(talk.c<s.length){talk.c=s.length;$('talk').children[1].textContent=s;return}sfx.ui();if(++talk.i>=talk.n.l.length){talk=null;$('talk').hidden=true}else line()}
+function nextLine(){if(!talk)return;const s=talk.n.l[talk.i];if(talk.c<s.length){talk.c=s.length;$('talk').children[1].textContent=s;return}sfx.ui();if(++talk.i>=talk.n.l.length){const f=talk.n.then;talk=null;$('talk').hidden=true;f&&f()}else line()}
 $('talk').onclick=nextLine;
 $('act').onclick=()=>{near&&near.go();$('act').blur()};
 
@@ -374,7 +377,8 @@ addEventListener('blur',()=>{joyOff();ebOff()});for(const b of[joy,eb])b.addEven
 const cv=$('game');let view={w:0,h:0,z:1,d:1},held=false,lastT=0;
 const world2=e=>[(e.clientX-view.cx)/view.z+cam.x,(e.clientY-view.cy)/view.z+cam.y];
 cv.addEventListener('pointerdown',e=>{if(building)return bDown(e);if(!playing)return;if(talk)return nextLine();held=!over;const[x,y]=world2(e);if(over){const t=tags.find(t=>e.clientX>t[1]&&e.clientX<t[1]+t[3]&&e.clientY>t[2]&&e.clientY<t[2]+t[4]);setOver(false);if(t){const p=PLACES[t[0]];P.sit=0;return goto(p.x,p.y+24,()=>enter(t[0]))}}
-  if(Math.abs(x-1730)<56&&y<545&&y>430){held=false;return goto(1730,566,board)}
+  if(Math.abs(x-1730)<56&&y<545&&y>430){held=false;return goto(1730,566,easelTalk)}
+  if(Math.abs(x-BOAT[0])<108&&y<BOAT[1]+36&&y>BOAT[1]-165&&!(y<BOAT[1]-50&&Math.abs(x-BOAT[0])>80)){held=false;return goto(1076,1572,sail)}
   for(const k in PLACES){const p=PLACES[k];const q=ents.find(e=>e.ref?.t=='house'&&e.ref.i==k);if(Math.abs(x-p.x)<q.bw*q.z*.45&&y<p.y+8&&y>p.y-q.bh*q.z*.92){held=false;return goto(p.x,p.y+24,()=>enter(k))}}
   for(const n of NPC)if(Math.abs(x-n.x)<30&&y<n.y+10&&y>n.y-85){held=false;return goto(n.x+(P.x<n.x?-46:46),n.y+8,()=>say(n))}
   const t=ents.find(t=>t.tree&&Math.abs(x-t.x)<34&&y<t.y+4&&y>t.y-120);if(t){held=false;return goto(t.x,t.y+16,()=>t.msg?tell({n:'You',v:210,l:[t.msg]}):shake(t))}
@@ -445,7 +449,7 @@ function draw(){
   for(const[a,b]of[[.16,46],[.2,34],[.26,23],[.4,13]]){g.strokeStyle=`rgb(255 255 255/${a})`;g.lineWidth=b+s*b*.22;g.stroke(shore)}
   g.strokeStyle='rgb(255 255 255/.35)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<90;i++){const x=(i*397)%3300-600+Math.sin(T*.5+i)*8,y=(i*613)%2500-450;if(x<L||x>R||y<U||y>D)continue;g.beginPath();g.arc(x,y,10,.3,2.800);g.stroke()}
   g.drawImage(terrain,X0,Y0,W,H);put(SP.pond,POND[0],POND[1]+70);
-  put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
+  {const[x,y]=BOAT,b=calm?0:Math.sin(T*1.300)*4;g.strokeStyle='#fff';g.lineWidth=2.5;for(const[k,a]of[[0,.5],[12,.28]]){g.globalAlpha=a;g.beginPath();g.ellipse(x,y+16,92+k+b,15+k*.5,0,-.15,Math.PI+.15);g.stroke()}g.globalAlpha=1;put(SP.boat,x,y+b)}
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows, none under buildings and benches
   for(const e of ents){const z=e.z,x=e.x,y=e.y;
@@ -593,19 +597,21 @@ const paintArt=(x,list,w,k)=>{x.fillStyle='#fffdf6';x.fillRect(0,0,960,600);x.li
 const artPic=list=>{const c=document.createElement('canvas');c.width=360;c.height=225;const x=c.getContext('2d');x.scale(.375,.375);paintArt(x,list,14);return c};
 function hangLatest(){const q=mine[0]||guests[0]||(saved.strokes?.length?{strokes:cleanArt(saved.strokes)}:null);doodle=q&&q.strokes.length?artPic(q.strokes):null}
 function wallDraw(){const box=$('slide');if(!box)return;const all=[...mine.map(q=>({...q,me:1})),...guests],tr=document.createElement('div');tr.className='track';
-  if(!all.length||wallMsg){const p=document.createElement('p');p.textContent=wallMsg||'No drawings yet. Yours could be the first.';box.replaceChildren(p);if(!all.length)return}else box.replaceChildren();
+  if(!all.length||wallMsg){const p=document.createElement('p');p.textContent=wallMsg||(WALL?'No drawings yet. Yours could be the first.':'No drawings yet. Put one up and it shows here.');box.replaceChildren(p);if(!all.length)return}else box.replaceChildren();
   const card=q=>{const f=document.createElement('figure'),n=document.createElement('figcaption');n.textContent=q.name;f.append(artPic(q.strokes),n);if(q.me&&WALL){const w=document.createElement('small');w.textContent='Waiting for a yes from '+ME.name.split(' ')[0];f.append(w)}return f};
   all.forEach(q=>tr.append(card(q)));box.append(tr);const H=box.clientHeight,h=tr.offsetHeight;
   if(calm){box.style.overflowY='auto';return}
   if(h>H){all.forEach(q=>{const f=card(q);f.setAttribute('aria-hidden','true');tr.append(f)});tr.style.setProperty('--a',-h+'px');tr.style.setProperty('--b','0px');tr.style.animationDuration=h/26+'s'}
   else{tr.style.setProperty('--a',-h+'px');tr.style.setProperty('--b',H+'px');tr.style.animationDuration=(h+H)/26+'s';tr.style.animationDelay=-(h+12)/26+'s'}}
-function board(){path=[];P.dir=1;P.mv=false;sfx.ui();const dl=$('boardd');dl.innerHTML=`<div class="xbar"><button id="padx" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><section><h3>Draw on the board</h3><canvas id="pad" width="960" height="600" aria-label="Drawing board"></canvas><div class="row">${['#3b2340',...DYE.map(d=>d[1])].map((c,i)=>`<button class="ink" style="background:${c}" data-c="${c}" aria-label="${i?DYE[i-1][0]:'Ink'}" aria-pressed="${!i}"></button>`).join('')}<button class="btn alt" id="undo">Undo</button><button class="btn alt" id="clear">Clear</button></div><label for="bname">Your name<input id="bname" type="text" maxlength="24" autocomplete="nickname"></label><p id="bmsg" role="status">${WALL?ME.name.split(' ')[0]+' checks each drawing before everyone can see it. Your name is shown with it.':'On this version, drawings are only saved in your browser.'}</p><div class="row"><button class="btn" id="hang">Put it up</button></div></section><section class="others"><h3>Drawn by visitors</h3><div id="slide" tabindex="0" aria-label="Drawings by visitors"></div></section></div>`;dl.showModal();$('pad').tabIndex=-1;$('pad').focus({preventScroll:true});dl.scrollTop=0;
+/* until the shared wall is connected in content.js, say so first, then open the board */
+function easelTalk(){if(WALL)return board();P.dir=1;P.mv=false;tell({n:'Drawing board',v:210,l:['Sharing drawings is coming soon. For now, your sketch stays on this device, just for you. Have fun!'],then:board})}
+function board(){path=[];P.dir=1;P.mv=false;sfx.ui();const dl=$('boardd');dl.innerHTML=`<div class="xbar"><button id="padx" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><section><h3>Draw on the board</h3><canvas id="pad" width="960" height="600" aria-label="Drawing board"></canvas><div class="row">${['#3b2340',...DYE.map(d=>d[1])].map((c,i)=>`<button class="ink" style="background:${c}" data-c="${c}" aria-label="${i?DYE[i-1][0]:'Ink'}" aria-pressed="${!i}"></button>`).join('')}<button class="btn alt" id="undo">Undo</button><button class="btn alt" id="clear">Clear</button></div><label for="bname">Your name<input id="bname" type="text" maxlength="24" autocomplete="nickname"></label><p id="bmsg" role="status">${WALL?ME.name.split(' ')[0]+' checks each drawing before everyone can see it. Your name is shown with it.':'Sharing is coming soon. For now, drawings are only saved in this browser.'}</p><div class="row"><button class="btn" id="hang">Put it up</button></div></section><section class="others"><h3>${WALL?'Drawn by visitors':'Your drawings'}</h3><div id="slide" tabindex="0" aria-label="${WALL?'Drawings by visitors':'Your drawings'}"></div></section></div>`;dl.showModal();$('pad').tabIndex=-1;$('pad').focus({preventScroll:true});dl.scrollTop=0;
   const pad=$('pad'),x=pad.getContext('2d'),nm=$('bname'),msg=(t,bad)=>{$('bmsg').textContent=t;$('bmsg').className=bad?'bad':''};nm.value=store.get().bname||'';let col='#3b2340',cur=null,sn=0;const paint=()=>paintArt(x,strokes,12);paint();wallDraw();loadWall();
   const at=e=>{const r=pad.getBoundingClientRect();return[clamp(Math.round((e.clientX-r.left)/r.width*960),0,960),clamp(Math.round((e.clientY-r.top)/r.height*600),0,600)]};
   pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);cur={c:col,p:[at(e)]};strokes.push(cur);paint()};pad.onpointermove=e=>{if(!cur)return;const q=at(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<5)return;cur.p.push(q);paint();if(performance.now()-sn>55){sn=performance.now();puff(2400+Math.random()*900,.07,.09,0,1.200)}};pad.onpointerup=pad.onpointercancel=()=>cur=null;
   dl.querySelectorAll('.ink').forEach(b=>b.onclick=()=>{col=b.dataset.c;beep(hz(72+[...b.parentNode.children].indexOf(b)*2),.2,.1,'triangle');dl.querySelectorAll('.ink').forEach(q=>q.ariaPressed=q==b)});
   $('undo').onclick=()=>{strokes.pop();sfx.ui();paint()};$('clear').onclick=()=>{strokes=[];sfx.shake();paint()};$('padx').onclick=()=>{sfx.ui();dl.close()};
-  $('hang').onclick=async()=>{const b=$('hang'),name=nm.value.trim().replace(/\s+/g,' ');if(!strokes.length)return msg('The board is still empty. Draw something first.',1);if(!name){msg('Add your name so people know who drew it.',1);return nm.focus()}const art={name,strokes:cleanArt(strokes)};if(JSON.stringify(art.strokes).length>58000)return msg('That is a very detailed one. Undo a few lines and try again.',1);
+  $('hang').onclick=async()=>{const b=$('hang'),name=nm.value.trim().replace(/\s+/g,' ');if(!strokes.length)return msg('The board is still empty. Draw something first.',1);if(!name){msg(WALL?'Add your name so people know who drew it.':'Add your name to sign it.',1);return nm.focus()}const art={name,strokes:cleanArt(strokes)};if(JSON.stringify(art.strokes).length>58000)return msg('That is a very detailed one. Undo a few lines and try again.',1);
     b.disabled=true;if(WALL){b.textContent='Sending';try{const r=await wallApi('drawings',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(art)});if(!r.ok)throw r.status}catch{b.disabled=false;b.textContent='Put it up';return msg('It did not send. Your drawing is still here, so please try again in a moment.',1)}}
     mine=[art,...mine].slice(0,12);store.set({...store.get(),mine,bname:name});strokes=[];hangLatest();sfx.get();burst(1730,490,DYE.map(d=>d[1]),40);if(!dl.open||!$('slide'))return;paint();wallDraw();b.disabled=false;b.textContent='Put it up';msg(WALL?'Thank you, '+name+'! It joins the others once '+ME.name.split(' ')[0]+' says yes.':'It is up! Saved in this browser.')}}
 
