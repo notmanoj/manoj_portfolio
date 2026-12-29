@@ -9,6 +9,11 @@ Double-click `index.html`. Keep all the files in the same folder.
 - `index.html`: the page. It also holds the island layout (houses, trees, neighbours and what they say) in the block with `id="world"`.
 - `content.js`: your words. Name, role, email, bio, journey, projects. Edit this one first.
 - `museum/`: the pictures on the Museum wall. Titles and order are in the `gallery` list in `content.js`.
+- `trees/pine.webp`, `trees/round.webp` and `trees/orange.webp`: the pine, green round and orange round trees. Replace one with another transparent WebP of the same name to change every tree of that kind.
+- `characters/me.webp`: the main character, 21 poses on one sheet. `characters/me-scarf.webp` is the scarf alone in grey, which lets the pigment jars dye it. Replace both together. The order and size of the poses are in `HERO` in `game.js`.
+- `characters/fox.webp`, `characters/rabbit.webp` and `characters/bear.webp`: the neighbours Bramble, Pim and Olive. Each holds four equal views side by side: front, back, facing left, facing right.
+- `things/bench.webp`, `things/lamp.webp`, `things/crystal.webp` and `things/pond.webp`: the benches, the lamp posts, the floating crystal and the pond. Replace one with another transparent WebP of the same name.
+- `buildings/works.webp`, `buildings/museum.webp` and `buildings/journey.webp`: the Works, Museum and Journey buildings. Replace one with another transparent WebP of the same name to change it. Their size and position are in `HART` in `game.js`.
 - `style.css`: colours, type and layout of the menus and rooms.
 - `game.js`: the island, characters, sound and rooms.
 
