@@ -82,12 +82,12 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3}};
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3}};
 const treeArt=({img:m,h,foot=5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w/2,h-foot,()=>g.drawImage(m,-w/2,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
-  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#d08a26','#f0b13c','#ffd76f');SP.pine=pine();
+  SP.green=tree('#3f8f55','#5eb35f','#8bd070');SP.pink=tree('#d9688f','#f695b0','#ffc4d2','#fff0f3');SP.gold=tree('#c84a05','#f27a0c','#ffa52e');SP.pine=pine();
   SP.lamp=sprite(50,110,25,102,()=>{rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
@@ -143,7 +143,7 @@ const NPC0=[
   {k:'duck',n:'Pim',x:790,y:1150,v:300,l:['Post! Well, no post. But there could be.','Write a card in the post office behind me and I will look very busy about it.','I dropped something shiny at the end of the pier this morning.']},
   {k:'frog',n:'Olive',x:1440,y:975,v:130,l:['Shh. The pond is thinking.','That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.','The board outside the museum is for everyone. Draw something and it stays up.']}];
 const DYE=[['Coral','#f2604d',1050,1605],['Marigold','#ffb52e',470,690],['Teal','#1fa593',1220,195],['Blueberry','#3f7fd6',1185,1300],['Violet','#8d5fc9',1790,820],['Rose','#f0719a',0,0]];
-const TREES=[['green',800,440],['green',430,430,1],['pine',540,370],['pine',830,300],['pine',760,330],['pine',1290,310],['pine',1370,360],['green',1240,420],['green',1850,620],['green',1690,730],['green',420,860],['green',360,770],['pine',560,1200],['green',830,1000],['green',1190,1180],['pine',1500,1190],['pine',1430,1230],['green',1780,1000],['pine',330,650],['pine',960,215],['pine',1130,205],['pine',420,330],['pine',640,240],['green',330,520],['pine',250,560],['green',150,800],['green',540,1275],['green',710,1330],['green',1530,1330],['pine',1500,1262],['green',1925,870],['pine',1870,1070],['pine',1800,430],['pine',1500,245]];
+const TREES=[['green',800,440],['green',430,430,1],['pine',540,370],['pine',830,300],['pine',760,330],['pine',1290,310],['pine',1370,360],['gold',1240,420],['green',1850,620],['gold',1690,730],['green',420,860],['gold',360,770],['pine',560,1200],['green',830,1000],['green',1190,1180],['pine',1500,1190],['pine',1430,1230],['green',1780,1000],['pine',330,650],['pine',960,215],['pine',1130,205],['pine',420,330],['pine',640,240],['green',330,520],['pine',250,560],['green',150,800],['green',540,1275],['gold',710,1330],['gold',1530,1330],['pine',1500,1262],['green',1925,870],['pine',1870,1070],['pine',1800,430],['pine',1500,245]];
 const LAMPS=[[935,720],[1165,720],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
@@ -314,7 +314,7 @@ function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
   a.push({x:1050,y:800,top:110,r:42,t:'Splash',go:()=>{sfx.splash();burst(1050,715,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#9fe0e8'],34)}});
   a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
-function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ffd76f','#f0b13c']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
+function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ff9a1f','#e65a05']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
 function tell(n){talk={n,i:0,c:0,t:0};$('talk').hidden=false;$('talk').querySelector('b').textContent=n.n;path=[];line()}
 function say(n){const sd=P.x<n.x?-1:1;for(const q of[sd,-sd])if(can(n.x+q*46,n.y+6)){P.x=n.x+q*46;P.y=n.y+6;P.dir=q<0?3:2;break}P.mv=false;tell(n)}
 function line(){const s=talk.n.l[talk.i];talk.c=0;$('talk').children[1].textContent='';$('talk').children[2].textContent=s}
@@ -613,8 +613,8 @@ async function boot(d={}){
   requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);touchPad();inside?inside=='about'?0:inside=='sketches'?drawMus(dt):drawRoom(dt):(draw(),overDraw());requestAnimationFrame(f)})}
 /* ==================== BUILD MODE (owner and editors only) ==================== */
 let dirty=false,undo=[],tab='things',drag=null,lastKey='',lastAt=0;
-const NAMES={green:'Round tree',pink:'Blossom',gold:'Autumn tree',pine:'Pine',bush:'Bush',lamp:'Lamp',bench:'Bench',fence:'Fence',board:'Noticeboard',site:'Building site',worksite:'Scaffolding',about:'Cottage',works:'Workshop',sketches:'A-frame',contact:'Shop',journey:'Lighthouse',duck:'Duck',hog:'Hedgehog',frog:'Frog',person:'Person'};
-const DC0={green:'#5eb35f',pink:'#f695b0',gold:'#f0b13c',pine:'#2f7a5c',bush:'#62b862'};
+const NAMES={green:'Round tree',pink:'Blossom',gold:'Orange tree',pine:'Pine',bush:'Bush',lamp:'Lamp',bench:'Bench',fence:'Fence',board:'Noticeboard',site:'Building site',worksite:'Scaffolding',about:'Cottage',works:'Workshop',sketches:'A-frame',contact:'Shop',journey:'Lighthouse',duck:'Duck',hog:'Hedgehog',frog:'Frog',person:'Person'};
+const DC0={green:'#5eb35f',pink:'#f695b0',gold:'#f27a0c',pine:'#2f7a5c',bush:'#62b862'};
 const obj=(q=sel)=>!q?null:q.t=='item'?world.items[q.i]:q.t=='npc'?world.npcs[q.i]:q.t=='house'?world.houses[q.i]:world.me;
 const snap=()=>JSON.stringify({...world,art:0});
 const keep=()=>{undo.push(snap());if(undo.length>60)undo.shift()};
