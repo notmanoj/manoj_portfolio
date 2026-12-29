@@ -82,7 +82,7 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},boat:{src:'things/boat.webp',h:205,foot:38,dip:26},
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},boat:{src:'things/boat.webp',h:205,foot:38,dip:26},bridge:{src:'things/bridge.webp',h:232,foot:0,dip:7},
   hog:{src:'characters/fox.webp',h:90,foot:3,views:4},duck:{src:'characters/rabbit.webp',h:90,foot:3,views:4},frog:{src:'characters/bear.webp',h:90,foot:3,views:4}};
 /* dip fades out the bottom of a picture that sits in water. A picture with views holds the front, back, left and right side by side, in the order of the walking directions */
 const treeArt=({img:m,h,foot=5,views:n=1,dip})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>{g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h);if(dip){const f=g.createLinearGradient(0,foot-dip,0,foot-dip*.35);f.addColorStop(0,'rgb(0 0 0/0)');f.addColorStop(1,'#000');g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(-w/2,foot-dip,w,dip);g.globalCompositeOperation='source-over'}},H/h));return Object.assign(v[0],{v})};
@@ -98,6 +98,7 @@ const buildSprites=()=>{
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
   SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')});
   // pictures that have loaded replace the drawings above
+  SP.bridge=sprite(110,210,55,205,()=>{for(let y=-178;y<-16;y+=54){rr(-48,y,12,40,4,'#6b4436');rr(36,y,12,40,4,'#6b4436')}for(let y=-200,i=0;y<-16;y+=13,i++)rr(-44,y,88,11,3,i*7%5<2?'#c98c57':'#d99d66')});
   for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k])};
 
 /* ---------- people ---------- */
@@ -157,7 +158,7 @@ const LAMPS=[[938,648],[1162,648],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
 const FENCE=[];for(let x=490;x<=560;x+=56)FENCE.push([x-10,640]);for(let x=700;x<=720;x+=56)FENCE.push([x,655]);
-const POND=[1350,960,92,52],CRYSTAL=[1050,760],BOAT=[1214,1602];
+const POND=[1350,960,92,52],CRYSTAL=[1050,760],BOAT=[1240,1602],BRIDGE=[1050,1646];
 const block=new Uint8Array(GW*GH),surf=new Uint8Array(GW*GH);
 let ents=[],terrain,NPC=[],LIGHT=[];const base=new Uint8Array(GW*GH);
 /* ---------- the editable island: saved inside the page in #world ---------- */
@@ -174,7 +175,9 @@ const cache=new Map(),memo=(k,f)=>{if(!cache.has(k)){if(cache.size>60)cache.dele
 // The drawn building stands in until the picture loads, or if it cannot.
 const HART={worksite:{src:'buildings/works.webp',w:378,dx:6,dy:12,sign:-129,glow:[[-91,-77],[83,-85],[0,-72]]},
   sketches:{src:'buildings/museum.webp',w:310,dx:-8,dy:6,sign:-110,glow:[[-55,-62],[55,-62],[0,-160],[-125,-46],[112,-54]]},
-  journey:{src:'buildings/journey.webp',w:147,dx:1,dy:8,sign:-105,lamp:-348,glow:[[1,-229],[1,-140],[1,-348,130]]}};
+  journey:{src:'buildings/journey.webp',w:147,dx:1,dy:8,sign:-105,lamp:-348,glow:[[1,-229],[1,-140],[1,-348,130]]},
+  contact:{src:'buildings/contact.webp',w:230,dx:0,dy:5,sign:-95,glow:[[-59,-70],[59,-70],[0,-188],[0,-48]]},
+  board:{src:'buildings/about.webp',w:250,dx:0,dy:6,sign:-151,glow:[[-113,-104],[113,-104]]}};
 const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;HW[k]=a.w-20;GLOWS[k]=a.glow;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
 const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(a.w+40,a.h+20,a.w/2+20,a.h+4,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,a.dx-a.w/2,a.dy-a.h,a.w,a.h);plaque(n,a.sign)},2.5);seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
 const plantSp=(a,c)=>!hexOk(c)?SP[a]:memo(a+c,()=>{seed=11;return a=='pine'?pine(c):a=='bush'?bush(c):tree(shade(c,-.28),c,shade(c,.3),a=='pink'?shade(c,.7):0)});
@@ -234,12 +237,10 @@ function buildWorld(){
   const[px,py,rx,ry]=POND;  g.lineWidth=80;for(let i=0;i<260;i++){const x=rnd()*2100,y=80+rnd()*1380;if(!g.isPointInPath(inner,(x-X0)*1.4,(y-Y0)*1.4)||roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4))||((x-1050)/200)**2+((y-760)/140)**2<1||((x-px)/120)**2+((y-py)/80)**2<1)continue;const c=['#fff','#ffd24f','#ff8fa3','#b99cf0'][i%4];for(let k=0;k<5;k++)el(x+Math.cos(k*1.257)*3.4,y+Math.sin(k*1.257)*3.4,2.600,2.600,c);el(x,y,2.200,2.200,i%4==1?'#fff':'#f6a02c')}
   for(let r=0;r<3;r++){rr(395,700+r*26,86,18,8,'#9a6547');for(let i=0;i<5;i++){el(407+i*16,703+r*26,6,6,'#5eb35f');el(407+i*16,701+r*26,3.500,3.500,['#ff7d4f','#f2604d','#ffd24f'][r])}}
   for(const[x,y]of[[40,1010],[2080,930],[720,1412],[1500,1440],[10,700]]){el(x,y,8,6,'#fff6e8');pa(`M${x-6} ${y}l6-5l6 5M${x} ${y-5}v9`,0,'#e6a68f',1.600)}
-  // pier
-  for(let y=1468;y<1630;y+=54){rr(1002,y,12,40,4,'#6b4436');rr(1086,y,12,40,4,'#6b4436')}for(let y=1446;y<1630;y+=13)rr(1006,y,88,11,3,rnd()<.5?'#c98c57':'#d99d66');
   terrain=t;
   // grids
   g.setTransform(1,0,0,1,0,0);const lay=k=>k;
-  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+19))**2+((y-py)/(ry+17))**2<1||((x-CRYSTAL[0])/26)**2+((y-CRYSTAL[1])/13)**2<1)base[q]=1}
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)&&!(Math.abs(x-1050)<62&&y>1440&&y<1640)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+19))**2+((y-py)/(ry+17))**2<1||((x-CRYSTAL[0])/26)**2+((y-CRYSTAL[1])/13)**2<1)base[q]=1}
   buildEnts()}
 let SPOTS=[];
 function buildEnts(){
@@ -254,7 +255,7 @@ function buildEnts(){
   if(!world.items.some(q=>q.rose))roseOut=true;
   NPC=world.npcs.map((n,i)=>({...n,v:voice(n.n),l:(n.l||[]).filter(Boolean).length?n.l.filter(Boolean):['...'],ref:{t:'npc',i}}));
   for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:88,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
-  ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({crystal:1,x:CRYSTAL[0],y:CRYSTAL[1]});SPOTS=spots()}
+  ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({crystal:1,x:CRYSTAL[0],y:CRYSTAL[1]});if(TART.bridge.img)for(const[x,y]of[[-45,-219],[45,-219],[-58,-53],[58,-53]])LIGHT.push([BRIDGE[0]+x,BRIDGE[1]+y,62]);SPOTS=spots()}
 const free=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);return i>=0&&j>=0&&i<GW&&j<GH&&!block[j*GW+i]};
 const can=(x,y)=>free(x-8,y-5)&&free(x+8,y-5)&&free(x-8,y+3)&&free(x+8,y+3);
 function route(x0,y0,x1,y1){
@@ -367,6 +368,12 @@ const stick={x:0,y:0},joy=$('stick'),knob=joy.querySelector('i'),eb=$('ebtn');le
 const joyAt=e=>{const r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),m=r.width*.3,q=l>m?m/l:1,go=l>10;knob.style.transform=`translate(${x*q}px,${y*q}px)`;stick.x=go?x/l:0;stick.y=go?y/l:0;if(go){path=[];goal=null}};
 const joyOff=()=>{joyId=null;stick.x=stick.y=0;knob.style.transform='';joy.classList.remove('on')},ebOff=()=>{ebId=null;eb.classList.remove('on')};
 const touchPad=()=>{const h=!playing||!!inside||building||over||!!talk||irisT==0;if(h!=joy.hidden){joy.hidden=eb.hidden=h;if(h){joyOff();ebOff()}}eb.classList.toggle('near',!!near)};
+/* inside a building: an arrow at each side of the screen, tap for a few steps or hold to keep walking */
+const coarse=matchMedia('(pointer:coarse)'),walk={d:0,t:0,id:null},goB=[$('goleft'),$('goright')];
+const step=d=>{if(inside=='sketches')musGo(mus.x+d*130);else stage.to=clamp(stage.x+d*.12,.08,stage.max||.92)};
+const walkOff=()=>{if(walk.d&&walk.t>.3&&!calm){if(inside=='sketches'){if(!mus.then)mus.to=clamp(mus.x+walk.d*14,50,$('wall').offsetWidth-50)}else stage.to=clamp(stage.x+walk.d*.02,.08,stage.max||.92)}walk.d=0;walk.id=null;goB.forEach(b=>b.classList.remove('on'))};
+const walkPad=dt=>{const h=!inside||inside=='about';if(h!=goB[0].hidden){goB.forEach(b=>b.hidden=h);walkOff()}if(h||!walk.d)return;walk.t+=dt;if(calm?walk.t>.5:walk.t>.3){if(calm)walk.t=0;if(inside=='sketches'&&mus.then)return;step(walk.d);if(inside=='sketches')mus.v=430}};
+goB.forEach((b,i)=>{const d=i?1:-1;b.onpointerdown=e=>{if(walk.id!==null||e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);walk.id=e.pointerId;walk.d=d;walk.t=0;b.classList.add('on');step(d)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(e.pointerId==walk.id)walkOff()};b.onclick=e=>{if(!e.detail)step(d)};b.oncontextmenu=e=>e.preventDefault()});
 joy.addEventListener('pointerdown',e=>{if(joyId!==null)return;e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(joyId);joy.classList.add('on');joyAt(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId==joyId)joyAt(e)});
 for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,e=>{if(e.pointerId==joyId)joyOff()});
@@ -448,7 +455,7 @@ function draw(){
   for(const o of[0,.5]){const f=calm?.62:(T*.085+o)%1,q=96-90*f;g.strokeStyle=`rgb(255 255 255/${(Math.sin(f*Math.PI)*.42).toFixed(3)})`;g.lineWidth=3+f*6;g.stroke(edge(-q))}
   for(const[a,b]of[[.16,46],[.2,34],[.26,23],[.4,13]]){g.strokeStyle=`rgb(255 255 255/${a})`;g.lineWidth=b+s*b*.22;g.stroke(shore)}
   g.strokeStyle='rgb(255 255 255/.35)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<90;i++){const x=(i*397)%3300-600+Math.sin(T*.5+i)*8,y=(i*613)%2500-450;if(x<L||x>R||y<U||y>D)continue;g.beginPath();g.arc(x,y,10,.3,2.800);g.stroke()}
-  g.drawImage(terrain,X0,Y0,W,H);put(SP.pond,POND[0],POND[1]+70);
+  g.drawImage(terrain,X0,Y0,W,H);put(SP.pond,POND[0],POND[1]+70);put(SP.bridge,...BRIDGE);
   {const[x,y]=BOAT,b=calm?0:Math.sin(T*1.300)*4;g.strokeStyle='#fff';g.lineWidth=2.5;for(const[k,a]of[[0,.5],[12,.28]]){g.globalAlpha=a;g.beginPath();g.ellipse(x,y+16,92+k+b,15+k*.5,0,-.15,Math.PI+.15);g.stroke()}g.globalAlpha=1;put(SP.boat,x,y+b)}
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows, none under buildings and benches
@@ -507,7 +514,7 @@ const SET={
   contact(w,f){const c=w/2;rr(c-250,f-150,150,96,6,'#a9653d');for(let i=0;i<15;i++){const x=c-243+(i%5)*28,y=f-144+(i/5|0)*29;rr(x,y,24,24,3,'#6d4437');if(i%4!=1)rr(x+3,y+10,18,12,2,['#fff6e3','#ffc4d2','#bfe3f5'][i%3])}rr(c-262,f-46,174,50,6,'#3f7fd6');rr(c-270,f-52,190,11,5,'#c57f4a');rr(c-236,f-66,26,14,3,'#fff6e3');pane(c+10,f-144,96,80);rr(c+160,f-86,60,90,[30,30,6,6],'#e5503f');rr(c+172,f-58,36,7,3,INK);rr(c+174,f-42,32,20,3,'#fff6e3');el(c+30,f+42,130,18,'#eda71f')}
 };
 const ROOMC={about:['#ffe2b8','#f6c795'],works:['#5f93dd','#9cc4ee'],articles:['#f7dfb8','#f3cf9f'],sketches:['#a57fda','#d9c3f0'],journey:['#fff0dd','#f7b8a4'],contact:['#fff0c8','#ffd98a']};
-function drawRoom(dt){const c=$('stage'),w=c.clientWidth,h=c.clientHeight,d=view.d;if(c.width!=w*d|0||c.height!=(h*d|0)){c.width=w*d;c.height=h*d}g=c.getContext('2d');const z=Math.min(h/250,w/640),W2=w/z,H2=h/z,f=H2-62;g.setTransform(d*z,0,0,d*z,0,0);const[a,b]=ROOMC[inside];g.fillStyle=a;g.fillRect(0,0,W2,H2);for(let x=(W2/2)%44-44;x<W2;x+=44){g.fillStyle='rgb(255 255 255/.12)';g.fillRect(x,0,22,f)}g.fillStyle='#fffaf0';g.fillRect(0,f-9,W2,9);g.fillStyle=b;g.fillRect(0,f,W2,80);g.fillStyle='rgb(80 30 60/.1)';g.fillRect(0,f,W2,7);for(let y=f+22;y<H2;y+=22)g.fillRect(0,y,W2,2);
+function drawRoom(dt){const c=$('stage'),w=c.clientWidth,h=c.clientHeight,d=view.d;if(c.width!=w*d|0||c.height!=(h*d|0)){c.width=w*d;c.height=h*d}g=c.getContext('2d');const z=Math.min(h/250,w/640),W2=w/z,H2=h/z,f=H2-62-(coarse.matches?clamp(66/z-62,0,Math.max(0,H2-300)):0);g.setTransform(d*z,0,0,d*z,0,0);const[a,b]=ROOMC[inside];g.fillStyle=a;g.fillRect(0,0,W2,H2);for(let x=(W2/2)%44-44;x<W2;x+=44){g.fillStyle='rgb(255 255 255/.12)';g.fillRect(x,0,22,f)}g.fillStyle='#fffaf0';g.fillRect(0,f-9,W2,9);g.fillStyle=b;g.fillRect(0,f,W2,Math.max(80,H2-f));g.fillStyle='rgb(80 30 60/.1)';g.fillRect(0,f,W2,7);for(let y=f+22;y<H2;y+=22)g.fillRect(0,y,W2,2);
   SET[inside](W2,f);const dr=stage.max=(W2-56)/W2;wayOut(dr*W2,f);if(stage.x>=dr-.006){stage.x=stage.to=.5;leave();return}const dx=stage.to-stage.x,mv=Math.abs(dx)>.004;if(mv){const o=Math.floor(stage.ph/Math.PI);stage.ph+=dt*11;stage.x+=Math.sign(dx)*Math.min(Math.abs(dx),200*dt/W2);stage.dir=dx<0?2:3;if(Math.floor(stage.ph/Math.PI)!=o)sfx.step(3)}else stage.dir=0;g.save();g.translate(stage.x*W2,f+42);g.scale(1.300,1.300);me(0,0,stage.dir,stage.ph,mv,SHUT(inside)?{ht:'helmet'}:null);g.restore()}
 $('stage').onclick=e=>{const x=e.offsetX/e.target.clientWidth,m=stage.max||.92;stage.to=x>m-.07*640/Math.max(640,e.target.clientWidth)?m:clamp(x,.06,m-.08)};
 
@@ -570,7 +577,7 @@ articles:()=>!ME.articles.length?shut('articles','I am still writing. Articles w
 works:()=>!ME.showWorks?shut('works','I am building my case studies. They will open here when they are ready.')+``:`<h2>${esc(PLACES.works.n)}</h2><p class="lead">Pick a project off the wall for a closer look.</p><div class="wall">${ME.works.map((w,i)=>`<button class="frame" data-i="${i}">${art(w.a)}<h3>${w.t}</h3><span>${w.k}, ${w.y}</span></button>`).join('')}</div>${NOTE}`,
 sketches:()=>`<div id="hall" tabindex="0" aria-label="Museum wall"><div id="wall"><div class="intro"><h2>${esc(PLACES.sketches.n)}</h2><p>${ME.gallery.length?'My pictures and art. Click one to step up to it.':'My pictures and art are on their way. Click a frame to step up to it.'}</p></div>${pics().map((p,i)=>`<button class="pic" data-i="${i}" aria-label="Look at ${esc(p.t)}"><span class="fr">${p.src?`<img src="${esc(p.small||p.src)}" alt="" ${p.w?`width="${+p.w}" height="${+p.h}"`:''}>`:`<i style="background:${p.c};aspect-ratio:${p.q}"></i>`}</span><b>${esc(p.t)}</b></button>`).join('')}<canvas id="nook" width="600" height="380"></canvas><button id="way" aria-label="Exit"><canvas width="240" height="480"></canvas></button><canvas id="walker"></canvas></div></div>`,
 journey:()=>`<h2>${esc(PLACES.journey.n)}</h2><p class="lead">Climb down from the lamp room: the newest light is at the top.</p><div class="floors">${ME.journey.map(([y,t,d])=>`<article><b>${y}</b><div><h3>${t}</h3><p>${d}</p></div></article>`).join('')}</div>`,
-contact:()=>`<h2>${esc(PLACES.contact.n)}</h2><p class="lead">Write a postcard. It opens in your own email, ready to send.</p><form class="post" id="card"><div><label>Your name<input id="cn" autocomplete="name" value="${''}"></label><label>Message<textarea id="cm" rows="6"></textarea></label><div class="row"><a class="btn" id="mail" href="#">Open in email</a><button class="btn alt" type="submit">Copy message</button></div></div><aside><svg viewBox="0 0 96 112" aria-hidden="true"><path fill="#c43d2d" d="M4 4h88v104H4z"/><path fill="#bfe3f5" d="M12 12h72v88H12z"/><path fill="#2b9fa6" d="M12 78h72v22H12z"/><path fill="#fff" d="m38 80 5-46h10l5 46z"/><path fill="#c43d2d" d="M41 50h14l1 12H40zM41 34q7-12 14 0z"/><path d="M0 0h96v112H0z" fill="none" stroke="#fffdf6" stroke-width="7" stroke-dasharray="0 9.500" stroke-linecap="round"/></svg><h3>To ${ME.name}</h3><p>The island<br>The yellow house with the flag</p><p>Or find me on <a href="https://www.linkedin.com/in/manojrai-ux/">LinkedIn</a></p><p>Or write directly:<br><a href="mailto:${ME.email}">${ME.email}</a></p></aside></form>${NOTE}`};
+contact:()=>`<h2>${esc(PLACES.contact.n)}</h2><p class="lead">Write a postcard. It opens in your own email, ready to send.</p><form class="post" id="card"><div><label>Your name<input id="cn" autocomplete="name" value="${''}"></label><label>Message<textarea id="cm" rows="6"></textarea></label><div class="row"><a class="btn" id="mail" href="#">Open in email</a><button class="btn alt" type="submit">Copy message</button></div></div><aside><svg viewBox="0 0 96 112" aria-hidden="true"><path fill="#c43d2d" d="M4 4h88v104H4z"/><path fill="#bfe3f5" d="M12 12h72v88H12z"/><path fill="#2b9fa6" d="M12 78h72v22H12z"/><path fill="#fff" d="m38 80 5-46h10l5 46z"/><path fill="#c43d2d" d="M41 50h14l1 12H40zM41 34q7-12 14 0z"/><path d="M0 0h96v112H0z" fill="none" stroke="#fffdf6" stroke-width="7" stroke-dasharray="0 9.500" stroke-linecap="round"/></svg><h3>To ${ME.name}</h3><p>The island<br>The house with the red door</p><p>Or find me on <a href="https://www.linkedin.com/in/manojrai-ux/">LinkedIn</a></p><p>Or write directly:<br><a href="mailto:${ME.email}">${ME.email}</a></p></aside></form>${NOTE}`};
 let draft={n:'',m:''},strokes=[];
 const wire={
 about(){const c=$('selfie');if(c){g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);const q=g.createLinearGradient(0,0,0,720);q.addColorStop(0,'#7cc7e0');q.addColorStop(1,'#ffe6b0');g.fillStyle=q;g.fillRect(0,0,600,720);el(470,120,46,46,'#fff6d8');poly('#7f93c4',-40,520,120,210,230,380,330,170,520,460,640,330,640,720,-40,720);poly('#fff',120,210,160,272,128,300,92,264);poly('#fff',330,170,392,264,350,296,318,262,286,262);poly('#5eb35f',0,520,180,440,420,520,600,470,600,720,0,720);poly('#459a55',0,620,300,540,600,610,600,720,0,720);g.save();g.translate(300,790);g.scale(7.400,7.400);const m=world.me||{};heroOn()?heroStill(84):m.art&&IMG[m.art]?put(artSp(m.art,78),0,0):player(0,0,0,0,false,scarf,m.look);g.restore()}
@@ -625,7 +632,7 @@ async function boot(d={}){
   if(d.got){got=d.got;scarf=d.scarf;roseOut=d.roseOut;P.x=d.x;P.y=d.y;tod=d.tod;draft=d.draft||draft;setSound(d.soundOn!==false)}
   strokes=d.strokes||[];loadWall();
   if(d.playing)begin(true),$('jar').hidden=false;if(d.building&&ME.showBuild)openBuild();gate();if(PLACES[location.hash.slice(1)])hash();
-  requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);touchPad();inside?inside=='about'?0:inside=='sketches'?drawMus(dt):drawRoom(dt):(draw(),overDraw());requestAnimationFrame(f)})}
+  requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);touchPad();walkPad(dt);inside?inside=='about'?0:inside=='sketches'?drawMus(dt):drawRoom(dt):(draw(),overDraw());requestAnimationFrame(f)})}
 /* ==================== BUILD MODE (owner and editors only) ==================== */
 let dirty=false,undo=[],tab='things',drag=null,lastKey='',lastAt=0;
 const NAMES={green:'Round tree',pink:'Blossom',gold:'Orange tree',pine:'Pine',bush:'Bush',lamp:'Lamp',bench:'Bench',fence:'Fence',board:'Noticeboard',site:'Building site',worksite:'Scaffolding',about:'Cottage',works:'Workshop',sketches:'A-frame',contact:'Shop',journey:'Lighthouse',duck:'Duck',hog:'Hedgehog',frog:'Frog',person:'Person'};
