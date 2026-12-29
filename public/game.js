@@ -83,8 +83,9 @@ const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c'
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
 const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},
-  hog:{src:'characters/friend-pink.webp',h:90,foot:3,ax:.42},duck:{src:'characters/friend-hat.webp',h:90,foot:3},frog:{src:'characters/friend-orange.webp',h:90,foot:3,ax:.4}};
-const treeArt=({img:m,h,foot=5,ax=.5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w*ax,h-foot,()=>g.drawImage(m,-w*ax,foot-h,w,h),m.naturalHeight/h)};
+  hog:{src:'characters/fox.webp',h:90,foot:3,views:4},duck:{src:'characters/rabbit.webp',h:90,foot:3,views:4},frog:{src:'characters/bear.webp',h:90,foot:3,views:4}};
+/* a picture with views holds the front, back, left and right side by side, in the order of the walking directions */
+const treeArt=({img:m,h,foot=5,views:n=1})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h),H/h));return Object.assign(v[0],{v})};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
@@ -142,7 +143,9 @@ const SX=-800,SY=-650,SW=3700,SH=2900;let seaPic=null;
 function paintSea(){const c=document.createElement('canvas'),k=.4,o=g;c.width=SW*k;c.height=SH*k;g=c.getContext('2d');g.scale(k,k);g.translate(-SX,-SY);g.fillStyle=DEEP;g.fillRect(SX,SY,SW,SH);g.lineJoin='round';for(let d=396;d>0;d-=4){g.strokeStyle=ramp(SEA,d);g.lineWidth=d*2;g.stroke(shore)}g.fillStyle=SEA[0][1];g.fill(shore);g=o;seaPic=c}
 let roads=[];const ROAD0=['M1050 760Q850 800 790 680T630 580','M1050 760V510','M1050 760Q1240 800 1330 700T1475 590','M1050 760Q1130 1080 1350 1090T1640 1030','M1050 760Q960 1010 800 1070T620 1045','M1050 760Q1030 1000 1050 1490'];
 /* a neighbour's picture once it has loaded, the drawn animal until then */
-const crit=k=>TART[k]?.img?()=>put(SP[k],0,0):critter[k];
+const crit=(k,d=0)=>TART[k]?.img?()=>put(SP[k].v[d],0,0):critter[k];
+/* neighbours look at the camera until you come close, then turn towards you */
+const facing=n=>{const x=P.x-n.x,y=P.y-n.y;return building||Math.hypot(x,y)>120?0:Math.abs(x)>Math.abs(y)*.7?(x<0?2:3):y<0?1:0};
 const NPC0=[
   {k:'hog',n:'Bramble',x:870,y:655,v:190,l:['Oh, a visitor! Welcome to '+ME.name.split(' ')[0]+"'s island.",'Every house here is a part of the portfolio. Walk up to a door and it opens.','Someone knocked over the pigment jars, too. Six of them. If you find one, it dyes your scarf.']},
   {k:'duck',n:'Pim',x:790,y:1150,v:300,l:['Post! Well, no post. But there could be.','Write a card in the post office behind me and I will look very busy about it.','I dropped something shiny at the end of the pier this morning.']},
@@ -453,7 +456,7 @@ function draw(){
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.pl){me(P.x,P.sit?P.y-(TART.bench.img?14:10):P.y,P.dir,P.ph,P.mv,null,P.sit);continue}if(e.jar){jarDraw(e.x,e.y,e.jar);continue}if(e.crystal){crystal(e.x,e.y);continue}if(e.easel){easel(e.x,e.y);continue}
-    if(e.npc){g.save();g.translate(e.x,e.y);soft(3,0,32,12,.42);const b=calm?0:Math.sin(T*2.4+e.x)*.02,hop=talk&&talk.n==e.npc&&talk.c<talk.n.l[talk.i].length?Math.abs(Math.sin(T*14))*4:0;g.translate(0,-hop);g.scale((1-b)*e.z*(e.f?-1:1),(1+b)*e.z);e.s?put(e.s,0,0):crit(e.npc.k)?crit(e.npc.k)():player(0,0,0,0,false,e.npc.look?.scarf||'#34b3a0',e.npc.look);g.restore();continue}
+    if(e.npc){g.save();g.translate(e.x,e.y);soft(3,0,32,12,.42);const b=calm?0:Math.sin(T*2.4+e.x)*.02,hop=talk&&talk.n==e.npc&&talk.c<talk.n.l[talk.i].length?Math.abs(Math.sin(T*14))*4:0;g.translate(0,-hop);g.scale((1-b)*e.z*(e.f?-1:1),(1+b)*e.z);e.s?put(e.s,0,0):crit(e.npc.k)?crit(e.npc.k,facing(e.npc))():player(0,0,0,0,false,e.npc.look?.scarf||'#34b3a0',e.npc.look);g.restore();continue}
     const behind=!building&&P.y<e.y-4&&(e.house?Math.abs(P.x-e.x)<e.bw*e.z*.6&&P.y>e.y-e.bh*e.z:e.own?Math.abs(P.x-e.x)<e.bw*e.z*.5&&P.y>e.y-e.bh*e.z:e.tree&&Math.abs(P.x-e.x)<48&&P.y>e.y-120);if(behind)g.globalAlpha=.5;
     {g.save();g.translate(e.x,e.y);g.scale(e.f?-e.z:e.z,e.z);if(e.tree){const k=(calm?0:Math.sin(T*1.100+e.ph)*.018)+Math.sin(T*38)*.07*e.shake;g.transform(1,0,-k,1,0,0)}put(e.s,0,0);g.restore()}g.globalAlpha=1;
     if(e.house=='about'&&!calm)for(let i=0;i<4;i++){const f=(T*.22+i/4)%1;g.globalAlpha=.55*(1-f);el(e.x+(75+Math.sin(f*5+i)*10+f*22)*e.z*(e.f?-1:1),e.y-(268+f*80)*e.z,7+f*14,7+f*12,'#fff');g.globalAlpha=1}}
