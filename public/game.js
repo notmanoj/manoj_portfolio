@@ -82,10 +82,10 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},boat:{src:'things/boat.webp',h:205,foot:38,dip:26},
   hog:{src:'characters/fox.webp',h:90,foot:3,views:4},duck:{src:'characters/rabbit.webp',h:90,foot:3,views:4},frog:{src:'characters/bear.webp',h:90,foot:3,views:4}};
-/* a picture with views holds the front, back, left and right side by side, in the order of the walking directions */
-const treeArt=({img:m,h,foot=5,views:n=1})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h),H/h));return Object.assign(v[0],{v})};
+/* dip fades out the bottom of a picture that sits in water. A picture with views holds the front, back, left and right side by side, in the order of the walking directions */
+const treeArt=({img:m,h,foot=5,views:n=1,dip})=>{const W=m.naturalWidth/n,H=m.naturalHeight,w=h*W/H,v=Array.from({length:n},(_,i)=>sprite(w,h,w/2,h-foot,()=>{g.drawImage(m,i*W,0,W,H,-w/2,foot-h,w,h);if(dip){const f=g.createLinearGradient(0,foot-dip,0,foot-dip*.35);f.addColorStop(0,'rgb(0 0 0/0)');f.addColorStop(1,'#000');g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(-w/2,foot-dip,w,dip);g.globalCompositeOperation='source-over'}},H/h));return Object.assign(v[0],{v})};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
 const buildSprites=()=>{
@@ -94,10 +94,11 @@ const buildSprites=()=>{
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   SP.crystal=sprite(68,132,34,132,()=>{pa('M0-132L34-67L0 0L-34-67Z','#2f7ff0');pa('M0-132L-10-72L0 0L-34-67Z','#6fd8f7')});
   SP.pond=sprite(236,146,118,143,()=>{const px=0,py=-70,[,,rx,ry]=POND;el(px,py+2,rx+12,ry+11,'#caa36a');for(let i=0;i<26;i++){const a=i/26*TAU;el(px+Math.cos(a)*(rx+7),py+Math.sin(a)*(ry+7),9+rnd()*5,7+rnd()*3,rnd()<.5?'#b7b3bf':'#d2ced6')}el(px,py,rx,ry,'#2b8f9e');el(px,py+7,rx-5,ry-8,'#4cbcc0');for(const[a,b]of[[-45,12],[-20,-20],[38,18],[55,-10]]){el(px+a,py+b,14,8,'#5cae57');poly('#4cbcc0',px+a,py+b,px+a+16,py+b-5,px+a+16,py+b+4);if(a>0){el(px+a-2,py+b-5,5,5,'#ff9db4');el(px+a-2,py+b-6,2,2,'#ffe58a')}}});
-  for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
-  SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')})};
+  SP.boat=sprite(170,130,85,92,()=>{pa('M0-14V-86',0,'#8a5a44',6);pa('M6-84Q50-56 54-24H6Z','#fff6e3');pa('M6-46Q30-44 48-44Q54-34 54-24H6Z','#f2604d');pa('M-6-76L-34-24H-6Z','#ffe1a0');pa('M-68-20H68Q56 18 34 20H-38Q-58 14-68-20Z','#c2503f');pa('M-68-20H68L64-8H-65Z','#fff6e3')});
+  // pictures that have loaded replace the drawings above
+  for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k])};
 
 /* ---------- people ---------- */
 const LOOK={sk:'#d79a72',hair:'#4a2b3f',coat:'#f5ecd9',leg:'#4668ad',hat:'#c43d2d',hs:'bob',ht:'beret'};
@@ -156,7 +157,7 @@ const LAMPS=[[938,648],[1162,648],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
 const BUSH=[];
 const FENCE=[];for(let x=490;x<=560;x+=56)FENCE.push([x-10,640]);for(let x=700;x<=720;x+=56)FENCE.push([x,655]);
-const POND=[1350,960,92,52],CRYSTAL=[1050,760];
+const POND=[1350,960,92,52],CRYSTAL=[1050,760],BOAT=[1214,1602];
 const block=new Uint8Array(GW*GH),surf=new Uint8Array(GW*GH);
 let ents=[],terrain,NPC=[],LIGHT=[];const base=new Uint8Array(GW*GH);
 /* ---------- the editable island: saved inside the page in #world ---------- */
@@ -320,7 +321,9 @@ function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES
   for(const n of NPC)a.push({x:n.x,y:n.y+26,top:110,r:58,t:'Talk to '+n.n,go:()=>say(n)});
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
   a.push({x:1050,y:800,top:222,r:42,t:'Touch the crystal',go:()=>{sfx.chime();burst(1050,665,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#4fd8ff','#3f7ff0'],34)}});
-  a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
+  a.push({x:1066,y:1560,top:112,r:62,t:'Set sail',go:sail});a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
+/* the boat at the pier */
+const sail=()=>{P.dir=3;P.mv=false;tell({n:'The boat',v:170,l:["Other islands will unlock soon. The sails are ready, we're just waiting for the right wind!"]})};
 function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ff9a1f','#e65a05']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
 function tell(n){talk={n,i:0,c:0,t:0};$('talk').hidden=false;$('talk').querySelector('b').textContent=n.n;path=[];line()}
 function say(n){const sd=P.x<n.x?-1:1;for(const q of[sd,-sd])if(can(n.x+q*46,n.y+6)){P.x=n.x+q*46;P.y=n.y+6;P.dir=q<0?3:2;break}P.mv=false;tell(n)}
@@ -375,6 +378,7 @@ const cv=$('game');let view={w:0,h:0,z:1,d:1},held=false,lastT=0;
 const world2=e=>[(e.clientX-view.cx)/view.z+cam.x,(e.clientY-view.cy)/view.z+cam.y];
 cv.addEventListener('pointerdown',e=>{if(building)return bDown(e);if(!playing)return;if(talk)return nextLine();held=!over;const[x,y]=world2(e);if(over){const t=tags.find(t=>e.clientX>t[1]&&e.clientX<t[1]+t[3]&&e.clientY>t[2]&&e.clientY<t[2]+t[4]);setOver(false);if(t){const p=PLACES[t[0]];P.sit=0;return goto(p.x,p.y+24,()=>enter(t[0]))}}
   if(Math.abs(x-1730)<56&&y<545&&y>430){held=false;return goto(1730,566,board)}
+  if(Math.abs(x-BOAT[0])<108&&y<BOAT[1]+36&&y>BOAT[1]-165&&!(y<BOAT[1]-50&&Math.abs(x-BOAT[0])>80)){held=false;return goto(1076,1572,sail)}
   for(const k in PLACES){const p=PLACES[k];const q=ents.find(e=>e.ref?.t=='house'&&e.ref.i==k);if(Math.abs(x-p.x)<q.bw*q.z*.45&&y<p.y+8&&y>p.y-q.bh*q.z*.92){held=false;return goto(p.x,p.y+24,()=>enter(k))}}
   for(const n of NPC)if(Math.abs(x-n.x)<30&&y<n.y+10&&y>n.y-85){held=false;return goto(n.x+(P.x<n.x?-46:46),n.y+8,()=>say(n))}
   const t=ents.find(t=>t.tree&&Math.abs(x-t.x)<34&&y<t.y+4&&y>t.y-120);if(t){held=false;return goto(t.x,t.y+16,()=>t.msg?tell({n:'You',v:210,l:[t.msg]}):shake(t))}
@@ -445,7 +449,7 @@ function draw(){
   for(const[a,b]of[[.16,46],[.2,34],[.26,23],[.4,13]]){g.strokeStyle=`rgb(255 255 255/${a})`;g.lineWidth=b+s*b*.22;g.stroke(shore)}
   g.strokeStyle='rgb(255 255 255/.35)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<90;i++){const x=(i*397)%3300-600+Math.sin(T*.5+i)*8,y=(i*613)%2500-450;if(x<L||x>R||y<U||y>D)continue;g.beginPath();g.arc(x,y,10,.3,2.800);g.stroke()}
   g.drawImage(terrain,X0,Y0,W,H);put(SP.pond,POND[0],POND[1]+70);
-  put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
+  {const[x,y]=BOAT,b=calm?0:Math.sin(T*1.300)*4;g.strokeStyle='#fff';g.lineWidth=2.5;for(const[k,a]of[[0,.5],[12,.28]]){g.globalAlpha=a;g.beginPath();g.ellipse(x,y+16,92+k+b,15+k*.5,0,-.15,Math.PI+.15);g.stroke()}g.globalAlpha=1;put(SP.boat,x,y+b)}
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows, none under buildings and benches
   for(const e of ents){const z=e.z,x=e.x,y=e.y;
