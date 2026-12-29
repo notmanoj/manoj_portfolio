@@ -379,11 +379,11 @@ function update(dt){
 const jarDraw=(x,y,c)=>{const b=calm?0:Math.sin(T*3+x)*3;soft(x+2,y,18,7,.42);rr(x-10,y-27+b,20,23,6,'#fff');rr(x-7.500,y-20+b,15,14,4,c);rr(x-8,y-32+b,16,7,3,INK);el(x-4,y-17+b,2,4,'rgb(255 255 255/.7)')};
 function fountain(x,y){const cs=got.length==6?DYE.map(d=>d[1]):null;y-=30;soft(x+8,y+16,98,54,.42);el(x,y+10,64,36,'#b8a6b4');el(x,y+2,64,36,'#e9dfe6');el(x,y+2,53,28,'#3fb0bd');el(x,y+5,48,23,'#6fd3d8');rr(x-8,y-44,16,48,5,'#d3c4cf');el(x,y-44,30,12,'#b8a6b4');el(x,y-47,30,12,'#e9dfe6');el(x,y-47,24,8,'#6fd3d8');for(let i=0;i<14;i++){const f=((calm?.4:T*.9)+i/14*2)%1,a=i/14*TAU;g.globalAlpha=1-f*.5;el(x+Math.cos(a)*f*40,y-62-Math.sin(f*Math.PI)*22+f*62+Math.sin(a)*f*14,3.200,4,cs?cs[i%6]:'#e3fafd')}g.globalAlpha=1}
 function easel(x,y){soft(x+6,y,66,14,.4);pa(`M${x-32} ${y}L${x-10} ${y-116}M${x+32} ${y}L${x+10} ${y-116}`,0,'#8a5a44',7);rr(x-50,y-106,100,70,5,'#c57f4a');rr(x-45,y-101,90,57,2,'#fffdf6');if(doodle)g.drawImage(doodle,x-45,y-101,90,56.250);else{text('Draw',x,y-81,18);text('here',x,y-62,18)}rr(x-54,y-39,108,7,3,'#8a5a44')}
-/* The main character is one picture sheet: 7 poses across, 4 down, each w by h, standing on (ax, ay).
+/* The main character is one picture sheet: 7 poses across, 3 down, each w by h, standing on (ax, ay).
    Order: front, right, left, back, walk right 1 to 4, walk left 1 to 4, sit, sit smiling,
-   walk front 1 to 3, walk back 1 to 4, then those seven again with the other leg leading. The scarf sheet is the scarf alone in grey, so the pigment jars can dye it. */
+   walk front 1 and 2, walk back 1 and 2, then front 1, front 2 and back 2 with the other leg leading. The scarf sheet is the scarf alone in grey, so the pigment jars can dye it. */
 const HERO={src:'characters/me.webp',scarf:'characters/me-scarf.webp',w:272,h:410,ax:136,ay:400,u:84/371};
-const HWALK={0:[14,14,15,16,21,21,22,23],1:[20,19,18,17,27,26,25,24],3:[4,4,1,7,5,6,7,1],2:[11,11,2,8,9,10,8,2]};
+const HWALK={0:[15,15,14,14,19,19,18,18],1:[17,17,17,16,20,20,20,16],3:[4,4,1,7,5,6,7,1],2:[11,11,2,8,9,10,8,2]};
 const pic=src=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=src});
 const heroReady=Promise.all([pic(HERO.src),pic(HERO.scarf)]).then(([a,b])=>{HERO.img=a;HERO.top=b});
 const heroOn=()=>HERO.img&&!world.me?.art&&!world.me?.look;
@@ -395,7 +395,7 @@ const heroBit=(n,k,dy=0)=>g.drawImage(heroSheet(),n%7*HERO.w,(n/7|0)*HERO.h,HERO
 function hero(dir,ph,mv,hat,sit){const u=HERO.u;g.save();
   if(sit){const j=!calm&&T%6>4.6;soft(2,-1,25,9,.36);heroBit(j?13:12,u);if(j)for(const[x,y,a,b]of[[17,-66,20,-72],[21,-62,26.500,-66],[23,-57,29,-58]])pa(`M${x} ${y}L${a} ${b}`,0,'#f5b942',2.6)}
   else{soft(3,0,26,10,.42);
-    const i=mv?Math.floor(ph/TAU*8)%8:0,n=mv?HWALK[dir][i]:[0,3,2,1][dir];heroBit(n,u,mv&&(dir>1?n<4:i%4==3)?-1.5:0);
+    const i=mv?Math.floor(ph/TAU*8)%8:0,n=mv?HWALK[dir][i]:[0,3,2,1][dir];heroBit(n,u,mv&&(dir>1?n<4:i%4==1)?-1.5:0);
     if(hat){g.translate(.5,2);g.scale(1.2,1.2);helmet(false)}}
   g.restore()}
 const heroStill=h=>heroBit(0,h/371);
