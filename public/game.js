@@ -137,7 +137,7 @@ const NPC0=[
   {k:'hog',n:'Bramble',x:870,y:655,v:190,l:['Oh, a visitor! Welcome to '+ME.name.split(' ')[0]+"'s island.",'Every house here is a part of the portfolio. Walk up to a door and it opens.','Someone knocked over the pigment jars, too. Six of them. If you find one, it dyes your scarf.']},
   {k:'duck',n:'Pim',x:790,y:1150,v:300,l:['Post! Well, no post. But there could be.','Write a card in the post office behind me and I will look very busy about it.','I dropped something shiny at the end of the pier this morning.']},
   {k:'frog',n:'Olive',x:1440,y:975,v:130,l:['Shh. The pond is thinking.','That round tree behind the About me board, on the left, rattles when you shake it. Trees should not rattle.','The board outside the museum is for everyone. Draw something and it stays up.']}];
-const DYE=[['Coral','#f2604d',1050,1605],['Marigold','#ffb52e',470,690],['Teal','#1fa593',1050,268],['Blueberry','#3f7fd6',1185,1300],['Violet','#8d5fc9',1790,820],['Rose','#f0719a',0,0]];
+const DYE=[['Coral','#f2604d',1050,1605],['Marigold','#ffb52e',470,690],['Teal','#1fa593',1220,195],['Blueberry','#3f7fd6',1185,1300],['Violet','#8d5fc9',1790,820],['Rose','#f0719a',0,0]];
 const TREES=[['green',800,440],['green',430,430,1],['pine',540,370],['pine',830,300],['pine',760,330],['pine',1290,310],['pine',1370,360],['green',1240,420],['green',1850,620],['gold',1712,385],['green',1690,730],['gold',1530,880],['green',420,860],['green',360,770],['gold',480,1130],['pine',560,1200],['green',830,1000],['green',1190,1180],['gold',1290,1010],['pine',1500,1190],['pine',1430,1230],['green',1780,1000],['pine',330,650],['gold',870,850],['pine',960,215],['pine',1130,205],['pine',420,330],['pine',640,240],['green',330,520],['pine',250,560],['green',150,800],['gold',290,1090],['green',540,1275],['green',710,1330],['green',1530,1330],['pine',1500,1262],['gold',1560,1275],['green',1925,870],['pine',1870,1070],['pine',1800,430],['pine',1500,245]];
 const LAMPS=[[935,720],[1165,720],[1000,1090],[1560,1040]];
 const BENCH=[[1236,636],[1350,884],[250,820],[1850,945]];
@@ -155,11 +155,12 @@ const freshWorld=()=>{const it=[];const put=(a,l)=>l.forEach(([x,y])=>it.push({a
 let world=(()=>{try{const w=JSON.parse($('world').textContent);if(w&&w.items)return w}catch{}return freshWorld()})();
 const TREEK=['green','pink','gold','pine'],THINGS=['bush','lamp','bench','fence'];
 const cache=new Map(),memo=(k,f)=>{if(!cache.has(k)){if(cache.size>60)cache.delete(cache.keys().next().value);cache.set(k,f())}return cache.get(k)};
-// Buildings that use a picture from buildings/ in place of the drawn one: w is the width on the island, sign is the height of the name sign.
+// Buildings that use a picture from buildings/ in place of the drawn one: w is the width on the island, dx slides it so the door meets the path,
+// sign is the height of the name sign, and glow lists its lights at night.
 // The drawn building stands in until the picture loads, or if it cannot.
-const HART={worksite:{src:'buildings/works.webp',w:376,sign:-112}};
-const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
-const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(400,430,200,412,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,-a.w/2,6-a.h,a.w,a.h);plaque(n,a.sign)});seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
+const HART={worksite:{src:'buildings/works.webp',w:420,dx:9,sign:-145,glow:[[-97,-88],[108,-95],[0,-85]]}};
+const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;HW[k]=a.w-20;GLOWS[k]=a.glow;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
+const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(a.w+40,a.h+20,a.w/2+20,a.h+4,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,a.dx-a.w/2,8-a.h,a.w,a.h);plaque(n,a.sign)},2.5);seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
 const plantSp=(a,c)=>!hexOk(c)?SP[a]:memo(a+c,()=>{seed=11;return a=='pine'?pine(c):a=='bush'?bush(c):tree(shade(c,-.28),c,shade(c,.3),a=='pink'?shade(c,.7):0)});
 const IMG={};const loadArt=id=>new Promise(ok=>{const a=world.art[id];if(!a||!/^data:image\/(png|webp|jpeg);base64,/.test(a.src))return ok();if(IMG[id])return ok();const m=new Image();m.onload=()=>{IMG[id]=m;ok()};m.onerror=()=>ok();m.src=a.src});
 const artSp=(id,h)=>{const m=IMG[id];if(!m)return{c:document.createElement('canvas'),w:1,h:1,ox:0,oy:1,none:1};const w=h*m.width/m.height;return{c:m,w,h,ox:w/2,oy:h}};
@@ -386,7 +387,7 @@ function draw(){
   put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows
-  for(const e of ents)if(e.house=='board')poly('rgb(50 20 70/.2)',e.x-100*e.z,e.y,e.x+100*e.z,e.y,e.x+176*e.z,e.y-44*e.z,e.x-24*e.z,e.y-44*e.z);else if(e.house&&e.house!='art'){const v=400*e.z;poly('rgb(50 20 70/.17)',e.x-v*.26,e.y,e.x+v*(e.house=='works'||e.house=='worksite'?.44:e.house=='journey'?.17:.33),e.y,e.x+v*.46,e.y-46*e.z,e.x+v*.3,e.y-90*e.z,e.x,e.y-90*e.z)}else if(e.tree)el(e.x+12*e.z,e.y,38*e.z,13*e.z,'rgb(50 20 70/.18)');else if(e.own||e.house)el(e.x+6,e.y-2,e.bw*e.z*.42,Math.min(26,e.bw*e.z*.12),'rgb(50 20 70/.2)');
+  for(const e of ents)if(e.house=='board')poly('rgb(50 20 70/.2)',e.x-100*e.z,e.y,e.x+100*e.z,e.y,e.x+176*e.z,e.y-44*e.z,e.x-24*e.z,e.y-44*e.z);else if(HART[e.house]?.img)el(e.x+16*e.z,e.y-58*e.z,HART[e.house].w*.51*e.z,64*e.z,'rgb(50 20 70/.17)');else if(e.house&&e.house!='art'){const v=400*e.z;poly('rgb(50 20 70/.17)',e.x-v*.26,e.y,e.x+v*(e.house=='works'||e.house=='worksite'?.44:e.house=='journey'?.17:.33),e.y,e.x+v*.46,e.y-46*e.z,e.x+v*.3,e.y-90*e.z,e.x,e.y-90*e.z)}else if(e.tree)el(e.x+12*e.z,e.y,38*e.z,13*e.z,'rgb(50 20 70/.18)');else if(e.own||e.house)el(e.x+6,e.y-2,e.bw*e.z*.42,Math.min(26,e.bw*e.z*.12),'rgb(50 20 70/.2)');
   const list=ents.filter(e=>e.x>L-220&&e.x<R+220&&e.y>U-20&&e.y<D+420);list.push({pl:1,x:P.x,y:P.y+(P.sit?3:0)});DYE.forEach((c,i)=>{if(!got.includes(i)&&(i<5||roseOut))list.push({jar:c[1],x:i==5?rosePos[0]:c[2],y:i==5?rosePos[1]:c[3]})});
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
