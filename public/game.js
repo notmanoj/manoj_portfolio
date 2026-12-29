@@ -158,7 +158,8 @@ const cache=new Map(),memo=(k,f)=>{if(!cache.has(k)){if(cache.size>60)cache.dele
 // Buildings that use a picture from buildings/ in place of the drawn one: w is the width on the island, dx and dy slide it so the door meets the path,
 // sign is the height of the name sign, and glow lists its lights at night.
 // The drawn building stands in until the picture loads, or if it cannot.
-const HART={worksite:{src:'buildings/works.webp',w:420,dx:7,dy:14,sign:-141,glow:[[-101,-86],[92,-95],[0,-80]]}};
+const HART={worksite:{src:'buildings/works.webp',w:420,dx:7,dy:14,sign:-141,glow:[[-101,-86],[92,-95],[0,-80]]},
+  sketches:{src:'buildings/museum.webp',w:310,dx:-8,dy:6,sign:-110,glow:[[-55,-62],[55,-62],[0,-160],[-125,-46],[112,-54]]}};
 const hartReady=Promise.all(Object.entries(HART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.h=a.w*m.naturalHeight/m.naturalWidth;a.img=m;HH[k]=a.h;HW[k]=a.w-20;GLOWS[k]=a.glow;for(const e of ents)if(e.house==k){const q=world.houses[e.ref.i]||world.items[e.ref.i];e.s=houseSp(k,q.r,q.w,q.d,q.n);e.bh=a.h}ok()};m.onerror=()=>ok();m.src=a.src})));
 const houseSp=(k,r0,w0,d0,n)=>memo(['h',k,r0,w0,d0,n,HART[k]?.img?1:0].join(),()=>{const a=HART[k];if(a?.img)return sprite(a.w+40,a.h+20,a.w/2+20,a.h+4,()=>{g.imageSmoothingQuality='high';g.drawImage(a.img,a.dx-a.w/2,a.dy-a.h,a.w,a.h);plaque(n,a.sign)},2.5);seed=7;RC=hexOk(r0)?r0:HD[k][0];WC=hexOk(w0)?w0:HD[k][1];DC=hexOk(d0)?d0:HD[k][2];SIGN=n;return sprite(400,430,200,412,HOUSE[k])});
 const plantSp=(a,c)=>!hexOk(c)?SP[a]:memo(a+c,()=>{seed=11;return a=='pine'?pine(c):a=='bush'?bush(c):tree(shade(c,-.28),c,shade(c,.3),a=='pink'?shade(c,.7):0)});
@@ -218,7 +219,7 @@ function buildEnts(){
   if(!world.items.some(q=>q.rose))roseOut=true;
   NPC=world.npcs.map((n,i)=>({...n,v:voice(n.n),l:(n.l||[]).filter(Boolean).length?n.l.filter(Boolean):['...'],ref:{t:'npc',i}}));
   for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:78,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
-  ents.push({easel:1,x:1700,y:540});solid(1670,530,60,8);ents.push({fount:1,x:FOUNT[0],y:FOUNT[1]+30});SPOTS=spots()}
+  ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({fount:1,x:FOUNT[0],y:FOUNT[1]+30});SPOTS=spots()}
 const free=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);return i>=0&&j>=0&&i<GW&&j<GH&&!block[j*GW+i]};
 const can=(x,y)=>free(x-8,y-5)&&free(x+8,y-5)&&free(x-8,y+3)&&free(x+8,y+3);
 function route(x0,y0,x1,y1){
@@ -285,7 +286,7 @@ function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES
   for(const n of NPC)a.push({x:n.x,y:n.y+26,top:98,r:58,t:'Talk to '+n.n,go:()=>say(n)});
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
   a.push({x:1050,y:800,top:110,r:42,t:'Splash',go:()=>{sfx.splash();burst(1050,715,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#9fe0e8'],34)}});
-  a.push({x:1700,y:564,top:134,r:46,t:'Draw',go:board});return a}
+  a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
 function shake(e){e.shake=1;sfx.shake();const c=e.c?[e.c,shade(e.c,.3)]:e.id=='pink'?['#ffc4d2','#f695b0']:e.id=='gold'?['#ffd76f','#f0b13c']:['#8bd070','#5eb35f'];if(!calm)for(let i=0;i<14;i++)parts.push({x:e.x-40+Math.random()*80,y:e.y-110+Math.random()*50,vx:-20+Math.random()*40,vy:20,l:1.800,c:c[i%2],gr:40});if(e.rose&&!roseOut){roseOut=true;save();toast('Something rattled loose!')}}
 function tell(n){talk={n,i:0,c:0,t:0};$('talk').hidden=false;$('talk').querySelector('b').textContent=n.n;path=[];line()}
 function say(n){const sd=P.x<n.x?-1:1;for(const q of[sd,-sd])if(can(n.x+q*46,n.y+6)){P.x=n.x+q*46;P.y=n.y+6;P.dir=q<0?3:2;break}P.mv=false;tell(n)}
@@ -339,7 +340,7 @@ addEventListener('blur',()=>{joyOff();ebOff()});for(const b of[joy,eb])b.addEven
 const cv=$('game');let view={w:0,h:0,z:1,d:1},held=false,lastT=0;
 const world2=e=>[(e.clientX-view.cx)/view.z+cam.x,(e.clientY-view.cy)/view.z+cam.y];
 cv.addEventListener('pointerdown',e=>{if(building)return bDown(e);if(!playing)return;if(talk)return nextLine();held=!over;const[x,y]=world2(e);if(over){const t=tags.find(t=>e.clientX>t[1]&&e.clientX<t[1]+t[3]&&e.clientY>t[2]&&e.clientY<t[2]+t[4]);setOver(false);if(t){const p=PLACES[t[0]];P.sit=0;return goto(p.x,p.y+24,()=>enter(t[0]))}}
-  if(Math.abs(x-1700)<56&&y<545&&y>430){held=false;return goto(1700,566,board)}
+  if(Math.abs(x-1730)<56&&y<545&&y>430){held=false;return goto(1730,566,board)}
   for(const k in PLACES){const p=PLACES[k];const q=ents.find(e=>e.ref?.t=='house'&&e.ref.i==k);if(Math.abs(x-p.x)<q.bw*q.z*.45&&y<p.y+8&&y>p.y-q.bh*q.z*.92){held=false;return goto(p.x,p.y+24,()=>enter(k))}}
   for(const n of NPC)if(Math.abs(x-n.x)<30&&y<n.y+10&&y>n.y-75){held=false;return goto(n.x+(P.x<n.x?-46:46),n.y+8,()=>say(n))}
   const t=ents.find(t=>t.tree&&Math.abs(x-t.x)<34&&y<t.y+4&&y>t.y-120);if(t){held=false;return goto(t.x,t.y+16,()=>t.msg?tell({n:'You',v:210,l:[t.msg]}):shake(t))}
@@ -387,7 +388,7 @@ function draw(){
   put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows
-  for(const e of ents)if(e.house=='board')poly('rgb(50 20 70/.2)',e.x-100*e.z,e.y,e.x+100*e.z,e.y,e.x+176*e.z,e.y-44*e.z,e.x-24*e.z,e.y-44*e.z);else if(HART[e.house]?.img)el(e.x+16*e.z,e.y-58*e.z,HART[e.house].w*.51*e.z,64*e.z,'rgb(50 20 70/.17)');else if(e.house&&e.house!='art'){const v=400*e.z;poly('rgb(50 20 70/.17)',e.x-v*.26,e.y,e.x+v*(e.house=='works'||e.house=='worksite'?.44:e.house=='journey'?.17:.33),e.y,e.x+v*.46,e.y-46*e.z,e.x+v*.3,e.y-90*e.z,e.x,e.y-90*e.z)}else if(e.tree)el(e.x+12*e.z,e.y,38*e.z,13*e.z,'rgb(50 20 70/.18)');else if(e.own||e.house)el(e.x+6,e.y-2,e.bw*e.z*.42,Math.min(26,e.bw*e.z*.12),'rgb(50 20 70/.2)');
+  for(const e of ents)if(e.house=='board')poly('rgb(50 20 70/.2)',e.x-100*e.z,e.y,e.x+100*e.z,e.y,e.x+176*e.z,e.y-44*e.z,e.x-24*e.z,e.y-44*e.z);else if(HART[e.house]?.img)el(e.x+16*e.z,e.y+(6-HART[e.house].w*.152)*e.z,HART[e.house].w*.51*e.z,HART[e.house].w*.152*e.z,'rgb(50 20 70/.17)');else if(e.house&&e.house!='art'){const v=400*e.z;poly('rgb(50 20 70/.17)',e.x-v*.26,e.y,e.x+v*(e.house=='works'||e.house=='worksite'?.44:e.house=='journey'?.17:.33),e.y,e.x+v*.46,e.y-46*e.z,e.x+v*.3,e.y-90*e.z,e.x,e.y-90*e.z)}else if(e.tree)el(e.x+12*e.z,e.y,38*e.z,13*e.z,'rgb(50 20 70/.18)');else if(e.own||e.house)el(e.x+6,e.y-2,e.bw*e.z*.42,Math.min(26,e.bw*e.z*.12),'rgb(50 20 70/.2)');
   const list=ents.filter(e=>e.x>L-220&&e.x<R+220&&e.y>U-20&&e.y<D+420);list.push({pl:1,x:P.x,y:P.y+(P.sit?3:0)});DYE.forEach((c,i)=>{if(!got.includes(i)&&(i<5||roseOut))list.push({jar:c[1],x:i==5?rosePos[0]:c[2],y:i==5?rosePos[1]:c[3]})});
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
@@ -543,7 +544,7 @@ function board(){path=[];P.dir=1;P.mv=false;sfx.ui();const dl=$('boardd');dl.inn
   $('undo').onclick=()=>{strokes.pop();sfx.ui();paint()};$('clear').onclick=()=>{strokes=[];sfx.shake();paint()};$('padx').onclick=()=>{sfx.ui();dl.close()};
   $('hang').onclick=async()=>{const b=$('hang'),name=nm.value.trim().replace(/\s+/g,' ');if(!strokes.length)return msg('The board is still empty. Draw something first.',1);if(!name){msg('Add your name so people know who drew it.',1);return nm.focus()}const art={name,strokes:cleanArt(strokes)};if(JSON.stringify(art.strokes).length>58000)return msg('That is a very detailed one. Undo a few lines and try again.',1);
     b.disabled=true;if(WALL){b.textContent='Sending';try{const r=await wallApi('drawings',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(art)});if(!r.ok)throw r.status}catch{b.disabled=false;b.textContent='Put it up';return msg('It did not send. Your drawing is still here, so please try again in a moment.',1)}}
-    mine=[art,...mine].slice(0,12);store.set({...store.get(),mine,bname:name});strokes=[];hangLatest();sfx.get();burst(1700,490,DYE.map(d=>d[1]),40);if(!dl.open||!$('slide'))return;paint();wallDraw();b.disabled=false;b.textContent='Put it up';msg(WALL?'Thank you, '+name+'! It joins the others once '+ME.name.split(' ')[0]+' says yes.':'It is up! Saved in this browser.')}}
+    mine=[art,...mine].slice(0,12);store.set({...store.get(),mine,bname:name});strokes=[];hangLatest();sfx.get();burst(1730,490,DYE.map(d=>d[1]),40);if(!dl.open||!$('slide'))return;paint();wallDraw();b.disabled=false;b.textContent='Put it up';msg(WALL?'Thank you, '+name+'! It joins the others once '+ME.name.split(' ')[0]+' says yes.':'It is up! Saved in this browser.')}}
 
 /* ---------- start ---------- */
 size();$('twelcome').textContent=ME.welcome;$('tname').textContent=ME.island;$('trole').textContent=ME.role;setSound(true);

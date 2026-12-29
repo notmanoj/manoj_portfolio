@@ -10,7 +10,7 @@ Double-click `index.html`. Keep all the files in the same folder.
 - `content.js`: your words. Name, role, email, bio, journey, projects. Edit this one first.
 - `museum/`: the pictures on the Museum wall. Titles and order are in the `gallery` list in `content.js`.
 - `trees/pine.png`: the pine tree drawing. Replace it with another transparent PNG of the same name to change every pine.
-- `buildings/works.webp`: the Works building. Replace it with another transparent WebP of the same name, with the door in the middle, to change it. Its size is in `HART` in `game.js`.
+- `buildings/works.webp` and `buildings/museum.webp`: the Works and Museum buildings. Replace one with another transparent WebP of the same name to change it. Their size and position are in `HART` in `game.js`.
 - `style.css`: colours, type and layout of the menus and rooms.
 - `game.js`: the island, characters, sound and rooms.
 
