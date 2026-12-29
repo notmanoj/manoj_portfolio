@@ -82,7 +82,7 @@ const tree=(a,b,c,dots)=>sprite(130,160,65,142,()=>{pa('M-9 0Q-5-22-8-46H8Q5-22 
 const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c');[[50,-18,-66],[40,-54,-102],[28,-90,-138]].forEach(([w,y,t])=>{pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${w*.3} ${y-14} ${w} ${y}Q0 ${y+18} ${-w} ${y}Z`,C);pa(`M${-w} ${y}Q${-w*.3} ${y-14} 0 ${t}Q${-w*.1} ${y-10} ${-w*.1} ${y+8}Z`,shade(C,.16))})});
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
-const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},
+const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:152,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},pond:{src:'things/pond.webp',h:140,foot:0},
   hog:{src:'characters/friend-pink.webp',h:90,foot:3,ax:.42},duck:{src:'characters/friend-hat.webp',h:90,foot:3},frog:{src:'characters/friend-orange.webp',h:90,foot:3,ax:.4}};
 const treeArt=({img:m,h,foot=5,ax=.5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w*ax,h-foot,()=>g.drawImage(m,-w*ax,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
@@ -92,6 +92,7 @@ const buildSprites=()=>{
   SP.lamp=sprite(68,150,34,139,()=>{g.scale(1.35,1.35);rr(-10,-6,20,8,4,INK);rr(-3,-76,6,74,2,INK);rr(-11,-98,22,24,6,'#ffe9a0');rr(-14,-101,28,6,3,INK);rr(-13,-77,26,5,2,INK)});
   SP.bench=sprite(100,60,50,50,()=>{rr(-38,-14,7,16,2,INK);rr(31,-14,7,16,2,INK);rr(-44,-40,88,9,4,'#c57f4a');rr(-44,-29,88,8,4,'#b36f3f');rr(-46,-19,92,10,4,'#dc9a5e')});
   SP.crystal=sprite(68,132,34,132,()=>{pa('M0-132L34-67L0 0L-34-67Z','#2f7ff0');pa('M0-132L-10-72L0 0L-34-67Z','#6fd8f7')});
+  SP.pond=sprite(236,146,118,143,()=>{const px=0,py=-70,[,,rx,ry]=POND;el(px,py+2,rx+12,ry+11,'#caa36a');for(let i=0;i<26;i++){const a=i/26*TAU;el(px+Math.cos(a)*(rx+7),py+Math.sin(a)*(ry+7),9+rnd()*5,7+rnd()*3,rnd()<.5?'#b7b3bf':'#d2ced6')}el(px,py,rx,ry,'#2b8f9e');el(px,py+7,rx-5,ry-8,'#4cbcc0');for(const[a,b]of[[-45,12],[-20,-20],[38,18],[55,-10]]){el(px+a,py+b,14,8,'#5cae57');poly('#4cbcc0',px+a,py+b,px+a+16,py+b-5,px+a+16,py+b+4);if(a>0){el(px+a-2,py+b-5,5,5,'#ff9db4');el(px+a-2,py+b-6,2,2,'#ffe58a')}}});
   for(const k in TART)if(TART[k].img)SP[k]=treeArt(TART[k]);
   SP.bush=bush();
   SP.fence=sprite(56,44,28,38,()=>{rr(-28,-26,56,6,3,'#fff6e3');rr(-28,-13,56,6,3,'#f0dfc0');for(const x of[-22,-4,14])pa(`M${x}-33l5-5l5 5v33h-10z`,'#fffaf0')});
@@ -225,11 +226,8 @@ function buildWorld(){
   g.restore();
   g.lineCap='round';for(let i=0;i<340;i++){const a=rnd()*TAU,q=1+.05*Math.sin(a*3+1)+.035*Math.sin(a*5+2.2)+.02*Math.sin(a*9),k=66+rnd()*rnd()*30,x=1050+Math.cos(a)*(1100*q-k),y=770+Math.sin(a)*(730*q-k);pa(`M${x} ${y}q-2-6-6-9M${x+2} ${y}q0-7 0-12M${x+4} ${y}q2-6 7-9`,0,['#4fb336','#8fc62a','#36a032'][i%3],2.400)}
   pave(ways);
-  // pond
-  const[px,py,rx,ry]=POND;el(px,py+2,rx+12,ry+11,'#caa36a');for(let i=0;i<26;i++){const a=i/26*TAU;el(px+Math.cos(a)*(rx+7),py+Math.sin(a)*(ry+7),9+rnd()*5,7+rnd()*3,rnd()<.5?'#b7b3bf':'#d2ced6')}el(px,py,rx,ry,'#2b8f9e');el(px,py+7,rx-5,ry-8,'#4cbcc0');
-  for(const[a,b]of[[-45,12],[-20,-20],[38,18],[55,-10]]){el(px+a,py+b,14,8,'#5cae57');poly('#4cbcc0',px+a,py+b,px+a+16,py+b-5,px+a+16,py+b+4);if(a>0){el(px+a-2,py+b-5,5,5,'#ff9db4');el(px+a-2,py+b-6,2,2,'#ffe58a')}}
   // flowers, shells, garden
-  g.lineWidth=80;for(let i=0;i<260;i++){const x=rnd()*2100,y=80+rnd()*1380;if(!g.isPointInPath(inner,(x-X0)*1.4,(y-Y0)*1.4)||roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4))||((x-1050)/200)**2+((y-760)/140)**2<1||((x-px)/120)**2+((y-py)/80)**2<1)continue;const c=['#fff','#ffd24f','#ff8fa3','#b99cf0'][i%4];for(let k=0;k<5;k++)el(x+Math.cos(k*1.257)*3.4,y+Math.sin(k*1.257)*3.4,2.600,2.600,c);el(x,y,2.200,2.200,i%4==1?'#fff':'#f6a02c')}
+  const[px,py,rx,ry]=POND;  g.lineWidth=80;for(let i=0;i<260;i++){const x=rnd()*2100,y=80+rnd()*1380;if(!g.isPointInPath(inner,(x-X0)*1.4,(y-Y0)*1.4)||roads.some(r=>g.isPointInStroke(r,(x-X0)*1.4,(y-Y0)*1.4))||((x-1050)/200)**2+((y-760)/140)**2<1||((x-px)/120)**2+((y-py)/80)**2<1)continue;const c=['#fff','#ffd24f','#ff8fa3','#b99cf0'][i%4];for(let k=0;k<5;k++)el(x+Math.cos(k*1.257)*3.4,y+Math.sin(k*1.257)*3.4,2.600,2.600,c);el(x,y,2.200,2.200,i%4==1?'#fff':'#f6a02c')}
   for(let r=0;r<3;r++){rr(395,700+r*26,86,18,8,'#9a6547');for(let i=0;i<5;i++){el(407+i*16,703+r*26,6,6,'#5eb35f');el(407+i*16,701+r*26,3.500,3.500,['#ff7d4f','#f2604d','#ffd24f'][r])}}
   for(const[x,y]of[[40,1010],[2080,930],[720,1412],[1500,1440],[10,700]]){el(x,y,8,6,'#fff6e8');pa(`M${x-6} ${y}l6-5l6 5M${x} ${y-5}v9`,0,'#e6a68f',1.600)}
   // pier
@@ -237,7 +235,7 @@ function buildWorld(){
   terrain=t;
   // grids
   g.setTransform(1,0,0,1,0,0);const lay=k=>k;
-  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+14))**2+((y-py)/(ry+12))**2<1||((x-CRYSTAL[0])/26)**2+((y-CRYSTAL[1])/13)**2<1)base[q]=1}
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*C+7,y=Y0+j*C+7,q=j*GW+i,pier=x>1010&&x<1090&&y>1440&&y<1622;base[q]=pier||g.isPointInPath(wet,x,y)?0:1;g.lineWidth=60;const pl=((x-1050)/170)**2+((y-760)/116)**2<1;surf[q]=pier?3:pl||roads.some(r=>g.isPointInStroke(r,x,y))?1:g.isPointInPath(grass,x,y)?0:2;if(((x-px)/(rx+19))**2+((y-py)/(ry+17))**2<1||((x-CRYSTAL[0])/26)**2+((y-CRYSTAL[1])/13)**2<1)base[q]=1}
   buildEnts()}
 let SPOTS=[];
 function buildEnts(){
@@ -443,7 +441,7 @@ function draw(){
   for(const o of[0,.5]){const f=calm?.62:(T*.085+o)%1,q=96-90*f;g.strokeStyle=`rgb(255 255 255/${(Math.sin(f*Math.PI)*.42).toFixed(3)})`;g.lineWidth=3+f*6;g.stroke(edge(-q))}
   for(const[a,b]of[[.16,46],[.2,34],[.26,23],[.4,13]]){g.strokeStyle=`rgb(255 255 255/${a})`;g.lineWidth=b+s*b*.22;g.stroke(shore)}
   g.strokeStyle='rgb(255 255 255/.35)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<90;i++){const x=(i*397)%3300-600+Math.sin(T*.5+i)*8,y=(i*613)%2500-450;if(x<L||x>R||y<U||y>D)continue;g.beginPath();g.arc(x,y,10,.3,2.800);g.stroke()}
-  g.drawImage(terrain,X0,Y0,W,H);
+  g.drawImage(terrain,X0,Y0,W,H);put(SP.pond,POND[0],POND[1]+70);
   put(SP.boat,1165,1590+(calm?0:Math.sin(T*1.300)*4));
   if(mark){g.strokeStyle='#fff6e3';g.lineWidth=4;g.globalAlpha=mark.t;g.beginPath();g.ellipse(mark.x,mark.y,24-mark.t*14,14-mark.t*8,0,0,TAU);g.stroke();g.globalAlpha=1}
   // soft ground shadows, none under buildings and benches
