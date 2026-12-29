@@ -83,7 +83,7 @@ const pine=(C='#2f7a5c')=>sprite(120,170,60,155,()=>{rr(-7,-26,14,28,4,'#7a4e3c'
 let SP={};
 // Trees that use a picture from trees/, with their height on the island. The drawn tree stands in if the picture cannot load, or if a tree is recoloured in build mode.
 const TART={pine:{src:'trees/pine.webp',h:150},green:{src:'trees/round.webp',h:150},gold:{src:'trees/orange.webp',h:150},bench:{src:'things/bench.webp',h:46,foot:3},lamp:{src:'things/lamp.webp',h:126,foot:3},crystal:{src:'things/crystal.webp',h:132,foot:0},
-  hog:{src:'characters/friend-pink.webp',h:80,foot:3,ax:.42},duck:{src:'characters/friend-hat.webp',h:80,foot:3},frog:{src:'characters/friend-orange.webp',h:80,foot:3,ax:.4}};
+  hog:{src:'characters/friend-pink.webp',h:90,foot:3,ax:.42},duck:{src:'characters/friend-hat.webp',h:90,foot:3},frog:{src:'characters/friend-orange.webp',h:90,foot:3,ax:.4}};
 const treeArt=({img:m,h,foot=5,ax=.5})=>{const w=h*m.naturalWidth/m.naturalHeight;return sprite(w,h,w*ax,h-foot,()=>g.drawImage(m,-w*ax,foot-h,w,h),m.naturalHeight/h)};
 const treesReady=Promise.all(Object.entries(TART).map(([k,a])=>new Promise(ok=>{const m=new Image();m.onload=()=>{a.img=m;SP[k]=treeArt(a);for(const e of ents)if(e.id==k&&!e.c)e.s=SP[k];ok()};m.onerror=()=>ok();m.src=a.src})));
 const bush=(C='#62b862')=>sprite(80,60,40,48,()=>{blob([[-17,-12,16],[17,-12,16],[0,-22,18]],shade(C,-.28),C,shade(C,.3));for(const[x,y]of[[-18,-16],[4,-28],[18,-10],[-2,-8]])el(x,y,4,4,'#fff')});
@@ -251,7 +251,7 @@ function buildEnts(){
     const w=(own?s.w*.55:tr?24:q.a=='lamp'?10:q.a=='bench'?84:q.a=='bush'?48:52)*z;solid(q.x-w/2,q.y-(own||tr?14:12)*z,w,(own||tr?14:8)*z);if(q.a=='lamp')LIGHT.push([q.x,q.y-96*z,145*z]);if(q.rose)rosePos=[q.x,q.y+32]});
   if(!world.items.some(q=>q.rose))roseOut=true;
   NPC=world.npcs.map((n,i)=>({...n,v:voice(n.n),l:(n.l||[]).filter(Boolean).length?n.l.filter(Boolean):['...'],ref:{t:'npc',i}}));
-  for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:78,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
+  for(const n of NPC){const own=n.art&&world.art[n.art],s=own?artSp(n.art,AH.char):null,z=n.s||1;ents.push({npc:n,s,x:n.x,y:n.y,z,f:n.f,bw:own?s.w:60,bh:own?s.h:88,ref:n.ref});solid(n.x-12,n.y-8,24,8)}
   ents.push({easel:1,x:1730,y:540});solid(1700,530,60,8);ents.push({crystal:1,x:CRYSTAL[0],y:CRYSTAL[1]});SPOTS=spots()}
 const free=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);return i>=0&&j>=0&&i<GW&&j<GH&&!block[j*GW+i]};
 const can=(x,y)=>free(x-8,y-5)&&free(x+8,y-5)&&free(x-8,y+3)&&free(x+8,y+3);
@@ -316,7 +316,7 @@ const goto=(x,y,then)=>{path=route(P.x,P.y,x,y);goal=then||null};
 
 /* ---------- interaction ---------- */
 function spots(){const a=[];for(const k in PLACES)a.push({x:PLACES[k].x,y:PLACES[k].y+22,top:96,r:46,t:k=='about'?'Read':SHUT(k)?'Closed':'Enter',go:()=>enter(k)});
-  for(const n of NPC)a.push({x:n.x,y:n.y+26,top:98,r:58,t:'Talk to '+n.n,go:()=>say(n)});
+  for(const n of NPC)a.push({x:n.x,y:n.y+26,top:110,r:58,t:'Talk to '+n.n,go:()=>say(n)});
   for(const e of ents)if(e.msg)a.push({x:e.x,y:e.y+18,top:70,r:44,t:'Look',go:()=>tell({n:'You',v:210,l:[e.msg]})});else if(e.tree)a.push({x:e.x,y:e.y+16,top:60,r:36,t:'Shake',go:()=>shake(e)});else if(e.bench)a.push({x:e.x,y:e.y+14,top:70,r:44,t:'Sit a while',go:()=>{P.x=e.x;P.y=e.y+2;P.dir=0;P.sit=1;toast('You sit. The sea carries on.')}});
   a.push({x:1050,y:800,top:222,r:42,t:'Touch the crystal',go:()=>{sfx.chime();burst(1050,665,got.length==6?DYE.map(d=>d[1]):['#dff6fb','#4fd8ff','#3f7ff0'],34)}});
   a.push({x:1730,y:564,top:134,r:46,t:'Draw',go:board});return a}
@@ -375,7 +375,7 @@ const world2=e=>[(e.clientX-view.cx)/view.z+cam.x,(e.clientY-view.cy)/view.z+cam
 cv.addEventListener('pointerdown',e=>{if(building)return bDown(e);if(!playing)return;if(talk)return nextLine();held=!over;const[x,y]=world2(e);if(over){const t=tags.find(t=>e.clientX>t[1]&&e.clientX<t[1]+t[3]&&e.clientY>t[2]&&e.clientY<t[2]+t[4]);setOver(false);if(t){const p=PLACES[t[0]];P.sit=0;return goto(p.x,p.y+24,()=>enter(t[0]))}}
   if(Math.abs(x-1730)<56&&y<545&&y>430){held=false;return goto(1730,566,board)}
   for(const k in PLACES){const p=PLACES[k];const q=ents.find(e=>e.ref?.t=='house'&&e.ref.i==k);if(Math.abs(x-p.x)<q.bw*q.z*.45&&y<p.y+8&&y>p.y-q.bh*q.z*.92){held=false;return goto(p.x,p.y+24,()=>enter(k))}}
-  for(const n of NPC)if(Math.abs(x-n.x)<30&&y<n.y+10&&y>n.y-75){held=false;return goto(n.x+(P.x<n.x?-46:46),n.y+8,()=>say(n))}
+  for(const n of NPC)if(Math.abs(x-n.x)<30&&y<n.y+10&&y>n.y-85){held=false;return goto(n.x+(P.x<n.x?-46:46),n.y+8,()=>say(n))}
   const t=ents.find(t=>t.tree&&Math.abs(x-t.x)<34&&y<t.y+4&&y>t.y-120);if(t){held=false;return goto(t.x,t.y+16,()=>t.msg?tell({n:'You',v:210,l:[t.msg]}):shake(t))}
   goto(x,y);mark={x,y,t:1}});
 let mark=null;
